@@ -50,13 +50,14 @@ CONTENT = {
         ("Now", "Backend engineer at **[Trames](https://trames.io)**, working mainly with "
                 "TypeScript, Node.js, PostgreSQL and AWS."),
         ("Building", "**[Orbica](https://orbica.space)**, an open space encyclopedia covering rockets, "
-                     "satellites and launches since 1957, with live 3D orbital tracking."),
+                     "satellites and launches since 1957, with live 3D orbital tracking, and "
+                     "**SkyLens**, an AR sky instrument for Android."),
         ("Before", "Built and shipped backend systems serving **~200K users** at Thaagam Foundation, "
                    "using Django, PostgreSQL, Redis and the WhatsApp Business API."),
         ("Studying", "Finishing an MCA alongside full-time engineering work."),
     ],
     "stack": [
-        ("Languages", ["TypeScript", "Go", "Python", "JavaScript", "C#"]),
+        ("Languages", ["TypeScript", "Go", "Python", "Kotlin", "JavaScript", "C#"]),
         ("Backend", ["Node.js", "NestJS", "Express", "Django", "FastAPI", "Next.js"]),
         ("Data", ["PostgreSQL", "Redis", "Neo4j", "Prisma"]),
         ("Infrastructure", ["AWS", "Docker", "Cloudflare", "GitHub Actions", "Grafana"]),
@@ -72,6 +73,66 @@ CONTENT = {
     },
     "projects": [
         {
+            "name": "SkyLens",
+            "url": "https://github.com/viny4/skylens",
+            "label": "Android · AR",
+            "icon": "sky",
+            "tagline": "Real-time AR sky instrument for Android",
+            "description": "Point the phone at the sky: stars, planets and ~16k satellites "
+                           "over the camera, with satellite orbits computed on the phone.",
+            "stack": ["Kotlin", "Compose", "C++ / JNI", "OpenGL ES"],
+        },
+        {
+            "name": "Strata",
+            "url": "https://github.com/viny4/strata",
+            "label": "Mobile · Fitness",
+            "icon": "layers",
+            "tagline": "A personal fitness app that reads the whole day",
+            "description": "Gym, cycling GPS, steps, food, sleep and body treated as layers "
+                           "of one day, with a coach that explains today's call.",
+            "stack": ["Expo", "React Native", "Node.js", "PostgreSQL"],
+        },
+        {
+            "name": "Backend Labs",
+            "url": "https://github.com/viny4/backend-labs",
+            "label": "Patterns · Tested",
+            "icon": "ring",
+            "tagline": "Backend infrastructure patterns, built from scratch",
+            "description": "Rate limiting, idempotency keys, consistent hashing, circuit breaking, "
+                           "version vectors and the transactional outbox. 88 tests, no dependencies.",
+            "stack": ["Python", "SQLite", "pytest"],
+        },
+        {
+            "name": "Velai",
+            "url": "https://velai-app.vercel.app",
+            "label": "Live · Marketplace",
+            "icon": "pin",
+            "tagline": "Tamil-first daily-wage job marketplace",
+            "description": "Workers and employers in Tamil Nadu villages post and find nearby "
+                           "short-term jobs and connect directly, with no middlemen.",
+            "stack": ["Bun", "Express", "PostgreSQL", "React"],
+        },
+        {
+            "name": "Nexora",
+            "url": "https://github.com/viny4/nexora-saas-platform",
+            "label": "SaaS · Billing",
+            "icon": "db",
+            "tagline": "Multi-tenant SaaS billing platform",
+            "description": "Tenant isolation with PostgreSQL Row Level Security, SERIALIZABLE "
+                           "transactions with advisory locks, and streaming replication.",
+            "stack": ["NestJS", "Prisma", "PostgreSQL", "Redis"],
+        },
+        {
+            "name": "Daily Backend Labs",
+            "url": "https://github.com/viny4/daily-backend-labs",
+            "label": "Automation · Daily",
+            "icon": "calendar",
+            "tagline": "One backend challenge every morning",
+            "description": "Gemini writes a new engineering challenge each day and opens it "
+                           "as a pull request. The bot writes the question; I write the answer.",
+            "stack": ["Python", "Gemini", "GitHub Actions"],
+        },
+        {
             "name": "Engineering Shelf",
             "url": "https://engineering-shelf.pages.dev",
             "label": "Library · Reader",
@@ -82,34 +143,32 @@ CONTENT = {
             "stack": ["React", "Vite", "PDF.js", "Cloudflare"],
         },
         {
-            "name": "Backend Masterclass",
-            "url": "https://github.com/viny4/Backend-Masterclass",
-            "label": "APIs · Playground",
-            "icon": "terminal",
-            "tagline": "Backend engineering playground",
-            "description": "JWT authentication, multi-role authorization, WebSockets "
-                           "and HTTP Range video streaming.",
-            "stack": ["Django REST", "FastAPI", "WebSockets"],
-        },
-        {
-            "name": "Movie Knowledge Graph",
-            "url": "https://github.com/viny4/movie-knowledge-graph",
-            "label": "Graphs · Neo4j",
-            "icon": "graph",
-            "tagline": "Movies as a graph instead of relational tables",
-            "description": "A Neo4j knowledge graph connecting films, actors and directors.",
-            "stack": ["Neo4j", "Cypher", "TypeScript", "Express"],
-        },
-        {
             "name": "Panebox",
             "url": "https://github.com/viny4/panebox",
-            "label": "Desktop · AI",
+            "label": "Desktop · Private",
             "icon": "panes",
-            "tagline": "Desktop AI workspace",
-            "description": "ChatGPT, Claude, Gemini and other AI tools side by side, "
-                           "each in its own isolated session.",
+            "tagline": "Every web app you keep open, in one window",
+            "description": "ChatGPT, Claude, Gemini, WhatsApp and 50 more, each in its own "
+                           "isolated session, in a small private desktop app.",
             "stack": ["Electron", "JavaScript"],
         },
+    ],
+    # A compact list under the cards.
+    "more": [
+        ("Git Sync Notifier", "https://github.com/viny4/git-sync-notifier",
+         "VS Code extension that tells you when your branch is behind upstream"),
+        ("Bloom Filter Demo", "https://github.com/viny4/bloom-filter-demo",
+         "'Is this username taken?' over 10M usernames without touching the database"),
+        ("Two-Phase Locking", "https://github.com/viny4/2-phase-locking",
+         "interactive visualisations of the lost-update anomaly and how 2PL prevents it"),
+        ("Movie Knowledge Graph", "https://github.com/viny4/movie-knowledge-graph",
+         "graph API over films, actors and directors, with traversal instead of joins"),
+        ("Backend Masterclass", "https://github.com/viny4/Backend-Masterclass",
+         "Django REST + FastAPI: JWT multi-role auth, Celery, WebSockets, HTTP Range streaming"),
+        ("MyLife OS", "https://zen-dev-six.vercel.app",
+         "Flutter app for habits, goals, DSA practice, health and journaling"),
+        ("Inside Computer", "https://vinayjr.itch.io/inside-computer",
+         "a C++ game, published on itch.io"),
     ],
     "learning": [
         "Distributed systems", "Database internals", "PostgreSQL internals", "AWS architecture",
@@ -149,7 +208,7 @@ LOGOS = {
     "TypeScript": "typescript", "Go": "go", "Python": "python", "JavaScript": "javascript",
     "Node.js": "nodedotjs", "NestJS": "nestjs", "Express": "express", "Django": "django",
     "FastAPI": "fastapi", "Next.js": "nextdotjs", "PostgreSQL": "postgresql", "Redis": "redis",
-    "Neo4j": "neo4j", "Prisma": "prisma", "Docker": "docker", "Cloudflare": "cloudflare",
+    "Neo4j": "neo4j", "Prisma": "prisma", "Kotlin": "kotlin", "Docker": "docker", "Cloudflare": "cloudflare",
     "GitHub Actions": "githubactions", "Grafana": "grafana", "C#": "csharp", "AWS": "aws",
 }
 DRAWN = {"csharp", "aws", "linkedin", "globe"}
@@ -745,6 +804,36 @@ def card_icon(svg: Svg, kind: str, x: float, y: float, t):
                 + "".join(f'<circle cx="{a}" cy="{b}" r="2.8" fill="{t.panel}" stroke="{t.ink2}" '
                           f'stroke-width="1.5"/>' for a, b in nodes)
                 + f'<circle cx="16" cy="16.5" r="3.8" fill="{t.accent}"/>')
+    elif kind == "sky":  # a viewfinder over a star and a passing satellite
+        body = (f'<path d="M3 9V5.5A2.5 2.5 0 0 1 5.5 3H9M23 3h3.5A2.5 2.5 0 0 1 29 5.5V9M29 23v3.5'
+                f'a2.5 2.5 0 0 1-2.5 2.5H23M9 29H5.5A2.5 2.5 0 0 1 3 26.5V23" {line}/>'
+                f'<path d="M8 22.5Q16 13 25 10.5" fill="none" stroke="{t.ink2}" stroke-width="1.2" '
+                f'stroke-dasharray="1.6 2.4" stroke-linecap="round"/>'
+                f'<circle cx="21" cy="12" r="2.4" fill="{t.accent}"/>'
+                f'<path d="M12 9.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9Z" fill="{t.ink2}"/>')
+    elif kind == "layers":  # stacked layers of one day
+        body = (f'<path d="M16 19.5 29 13 16 6.5 3 13Z" {lit}/>'
+                f'<path d="M3 18.5 16 25 29 18.5" {line}/>'
+                f'<path d="M3 23.5 16 30 29 23.5" {line} stroke-opacity=".6"/>')
+    elif kind == "ring":  # a consistent-hashing ring with nodes on it
+        pts = [(16 + 11 * math.cos(math.radians(a)), 16 + 11 * math.sin(math.radians(a)))
+               for a in (-90, -20, 50, 140, 205)]
+        body = (f'<circle cx="16" cy="16" r="11" {line}/>'
+                + "".join(f'<circle cx="{fmt(a)}" cy="{fmt(b)}" r="2.6" fill="{t.panel}" stroke="{t.ink2}" '
+                          f'stroke-width="1.5"/>' for a, b in pts[1:])
+                + f'<circle cx="{fmt(pts[0][0])}" cy="{fmt(pts[0][1])}" r="3.2" fill="{t.accent}"/>')
+    elif kind == "pin":  # a map pin over a village road
+        body = (f'<path d="M4 27.5Q11 24 16 26t12-1.5" {line} stroke-opacity=".6"/>'
+                f'<path d="M16 23s-7-6.4-7-12a7 7 0 0 1 14 0c0 5.6-7 12-7 12Z" {lit}/>'
+                f'<circle cx="16" cy="11" r="2.6" fill="{t.panel}" stroke="{t.accent}" stroke-width="1.5"/>')
+    elif kind == "calendar":
+        body = (f'<rect x="4" y="6" width="24" height="22" rx="4" {line}/>'
+                f'<path d="M4 12.5H28M10.5 3.5V8.5M21.5 3.5V8.5" {line}/>'
+                f'<rect x="17.5" y="17" width="6" height="6" rx="1.4" fill="{t.accent}"/>')
+    elif kind == "db":  # a database split into tenants
+        body = (f'<ellipse cx="16" cy="7.5" rx="10" ry="3.5" {lit}/>'
+                f'<path d="M6 7.5V24.5c0 1.9 4.5 3.5 10 3.5s10-1.6 10-3.5V7.5M6 13.2c0 1.9 4.5 3.5 10 3.5s10-1.6 10-3.5'
+                f'M6 18.9c0 1.9 4.5 3.5 10 3.5s10-1.6 10-3.5" {line}/>')
     else:  # panes
         body = (f'<rect x="3" y="10.5" width="11" height="16.5" {lit}/>'
                 f'<rect x="3" y="5" width="26" height="22" rx="4" {line}/>'
@@ -921,6 +1010,10 @@ def readme() -> str:
     cards = [picture(f"project-{slug(p['name'])}", alt_for(p), "50%", p["url"]) for p in c["projects"]]
     for i in range(0, len(cards), 2):
         out += ["".join(cards[i:i + 2]), ""]  # no whitespace: the gap is drawn inside the cards
+    if c.get("more"):
+        out += ["<details>", "<summary><b>More projects</b></summary>", ""]
+        out += [f"- **[{name}]({url})**: {text}" for name, url, text in c["more"]]
+        out += ["", "</details>", ""]
 
     section(4)
     out += [f'<p align="center">{live_picture("stats", "GitHub stats", "49%")} '

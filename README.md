@@ -14,7 +14,7 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/viny4/viny4/main/assets/section-2-night.svg?v=c8220724"><img alt="Subsystems (stack)" src="https://raw.githubusercontent.com/viny4/viny4/main/assets/section-2-day.svg?v=ba95c6cf" width="100%"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/viny4/viny4/main/assets/stack-night.svg?v=16147dca"><img alt="Stack. Languages: TypeScript, Go, Python, Kotlin, JavaScript, C#. Backend: Node.js, NestJS, Express, Django, FastAPI, Next.js. Data: PostgreSQL, Redis, Neo4j, Prisma. Infrastructure: AWS, Docker, Cloudflare, GitHub Actions, Grafana." src="https://raw.githubusercontent.com/viny4/viny4/main/assets/stack-day.svg?v=1a6cb100" width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/viny4/viny4/main/assets/stack-night.svg?v=c73345dd"><img alt="Stack. Languages: TypeScript, Go, Python, Kotlin, JavaScript, C#. Backend: Node.js, NestJS, Express, Django, FastAPI, Next.js. Data: PostgreSQL, Redis, Neo4j, Prisma. Infrastructure: AWS, Docker, Cloudflare, GitHub Actions, Grafana. AI: Claude, Claude Code, Gemini, MCP." src="https://raw.githubusercontent.com/viny4/viny4/main/assets/stack-day.svg?v=4ef471a5" width="100%"></picture>
 
 <br>
 

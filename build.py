@@ -62,6 +62,7 @@ CONTENT = {
         ("Backend", ["Node.js", "NestJS", "Express", "Django", "FastAPI", "Next.js"]),
         ("Data", ["PostgreSQL", "Redis", "Neo4j", "Prisma"]),
         ("Infrastructure", ["AWS", "Docker", "Cloudflare", "GitHub Actions", "Grafana"]),
+        ("AI", ["Claude", "Claude Code", "Gemini", "MCP"]),
     ],
     "featured": {
         "name": "Orbica",
@@ -212,7 +213,7 @@ LOGOS = {
     "TypeScript": "typescript", "Go": "go", "Python": "python", "JavaScript": "javascript",
     "Node.js": "nodedotjs", "NestJS": "nestjs", "Express": "express", "Django": "django",
     "FastAPI": "fastapi", "Next.js": "nextdotjs", "PostgreSQL": "postgresql", "Redis": "redis",
-    "Neo4j": "neo4j", "Prisma": "prisma", "Kotlin": "kotlin", "Docker": "docker", "Cloudflare": "cloudflare",
+    "Neo4j": "neo4j", "Prisma": "prisma", "Kotlin": "kotlin", "Claude": "claude", "Claude Code": "claude", "Gemini": "googlegemini", "MCP": "modelcontextprotocol", "Docker": "docker", "Cloudflare": "cloudflare",
     "GitHub Actions": "githubactions", "Grafana": "grafana", "C#": "csharp", "AWS": "aws",
 }
 DRAWN = {"csharp", "aws", "linkedin", "globe"}

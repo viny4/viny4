@@ -36,10 +36,9 @@ CONTENT = {
     "fields": "Distributed Systems · Physics · Astronomy",
     "username": "viny4",
     "station": "Trames",
-    "portfolio": ("vinay-engineer.me", "https://vinay-engineer.me"),
+    "site": ("orbica.space", "https://orbica.space"),
     "linkedin": ("LinkedIn", "https://linkedin.com/in/vinjr"),
     "links": [
-        ("Portfolio", "https://vinay-engineer.me"),
         ("LinkedIn", "https://linkedin.com/in/vinjr"),
         ("Orbica", "https://orbica.space"),
         ("Engineering Shelf", "https://engineering-shelf.pages.dev"),
@@ -1115,7 +1114,7 @@ def readme() -> str:
         label, sub = SECTIONS[n - 1]
         out.extend(["<br>", "", picture(f"section-{n}", f"{label} ({sub})", "100%"), ""])
 
-    out += [picture("banner", f"{c['name']}: {c['role']}. {c['fields']}.", "100%", c["portfolio"][1]), ""]
+    out += [picture("banner", f"{c['name']}: {c['role']}. {c['fields']}.", "100%"), ""]
     links = " &nbsp; ".join(f'<a href="{url}"><code>{name.upper()}</code></a>' for name, url in c["links"])
     out += [f'<p align="center">{links}</p>', ""]
 
@@ -1147,8 +1146,8 @@ def readme() -> str:
     out += [picture("learning", "Currently learning: " + ", ".join(c["learning"]) + ".", "100%"), ""]
 
     section(6)
-    portfolio, linkedin = c["portfolio"], c["linkedin"]
-    out += [f'<p align="center"><a href="{portfolio[1]}">{picture("button-portfolio", portfolio[0])}</a>'
+    site, linkedin = c["site"], c["linkedin"]
+    out += [f'<p align="center"><a href="{site[1]}">{picture("button-site", site[0])}</a>'
             f'&nbsp;&nbsp;<a href="{linkedin[1]}">{picture("button-linkedin", linkedin[0])}</a></p>', "",
             picture("footer", f"End of transmission. {''.join(c['day'])} {''.join(c['night'])}", "100%"), ""]
     return "\n".join(out)
@@ -1171,7 +1170,7 @@ def main():
             "stack": stack(t),
             "featured": featured(t, mode),
             "learning": learning(t),
-            "button-portfolio": button(c["portfolio"][0], "globe", t, mode, primary=True),
+            "button-site": button(c["site"][0], "globe", t, mode, primary=True),
             "button-linkedin": button(c["linkedin"][0], "linkedin", t, mode, primary=False),
             "footer": footer(t, mode),
         }

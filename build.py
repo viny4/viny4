@@ -15,6 +15,7 @@ downloaded once into .cache/.
 """
 from __future__ import annotations
 
+import hashlib
 import math
 import random
 import re
@@ -1071,8 +1072,10 @@ def alt_for(p) -> str:
 
 
 def asset_url(name: str) -> str:
+    # GitHub caches README images by URL, so a hash of the file's bytes makes a changed image load at once.
     user = CONTENT["username"]
-    return f"https://raw.githubusercontent.com/{user}/{user}/main/assets/{name}.svg"
+    version = hashlib.sha1((ASSETS / f"{name}.svg").read_bytes()).hexdigest()[:8]
+    return f"https://raw.githubusercontent.com/{user}/{user}/main/assets/{name}.svg?v={version}"
 
 
 def picture(name: str, alt: str, width: str | None = None, href: str | None = None) -> str:

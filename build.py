@@ -55,7 +55,7 @@ CONTENT = {
                      "**SkyLens**, an AR sky instrument for Android."),
         ("Before", "Built and shipped backend systems serving **~200K users** at Thaagam Foundation, "
                    "using Django, PostgreSQL, Redis and the WhatsApp Business API."),
-        ("Education", "Completed an **MCA** (Master of Computer Applications) alongside full-time engineering work."),
+        ("Education", "Completed an **MCA** (Master of Computer Applications) at the **University of Madras**, alongside full-time engineering work."),
     ],
     "stack": [
         ("Languages", ["TypeScript", "Go", "Python", "Kotlin", "JavaScript", "C#"]),

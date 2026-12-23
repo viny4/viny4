@@ -6,6 +6,12 @@ Before that I was at Thaagam Foundation, where I built backend systems in Django
 
 I have an MCA from the University of Madras.
 
+I like working on distributed systems, databases, and anything to do with space.
+
+Tools I enjoy using:
+
+<img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/typescript/typescript-original.svg" width="16" height="16" alt=""> TypeScript &nbsp; <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/go/go-original.svg" width="16" height="16" alt=""> Go &nbsp; <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/python/python-original.svg" width="16" height="16" alt=""> Python &nbsp; <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/kotlin/kotlin-original.svg" width="16" height="16" alt=""> Kotlin &nbsp; <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/nodejs/nodejs-original.svg" width="16" height="16" alt=""> Node.js &nbsp; <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/postgresql/postgresql-original.svg" width="16" height="16" alt=""> PostgreSQL &nbsp; <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/redis/redis-original.svg" width="16" height="16" alt=""> Redis &nbsp; <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/docker/docker-original.svg" width="16" height="16" alt=""> Docker &nbsp; <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/amazonwebservices/amazonwebservices-plain-wordmark.svg" width="16" height="16" alt=""> AWS
+
 Things I work on in my own time:
 
 - [Orbica](https://orbica.space), a catalogue of every rocket and satellite launched since 1957, with live orbit tracking.

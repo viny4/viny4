@@ -10,7 +10,7 @@ To change the profile, edit CONTENT and run:
     pip install fonttools brotli   # once
     python3 build.py
 
-Fonts (Instrument Serif, Inter, JetBrains Mono) and logos (Simple Icons) are
+Fonts (Inter, JetBrains Mono) and logos (Simple Icons) are
 downloaded once into .cache/.
 """
 from __future__ import annotations
@@ -35,6 +35,7 @@ CONTENT = {
     "role": "Backend Engineer",
     "fields": "Distributed Systems · Physics · Astronomy",
     "username": "viny4",
+    "station": "Trames",
     "portfolio": ("vinay-engineer.me", "https://vinay-engineer.me"),
     "linkedin": ("LinkedIn", "https://linkedin.com/in/vinjr"),
     "links": [
@@ -134,6 +135,7 @@ CONTENT = {
         },
         {
             "name": "Engineering Shelf",
+            "code": "Shelf",  # radar label
             "url": "https://engineering-shelf.pages.dev",
             "label": "Library · Reader",
             "icon": "books",
@@ -176,31 +178,33 @@ CONTENT = {
     ],
 }
 
-SECTIONS = ["About", "Stack", "Selected work", "Activity", "Currently learning", "Connect"]
+SECTIONS = [
+    ("Crew", "about"), ("Subsystems", "stack"), ("Missions", "selected work"),
+    ("Telemetry", "activity"), ("Training", "currently learning"), ("Comms", "connect"),
+]
 
 # Day matches GitHub's light theme (#ffffff page), night its dark theme (#0d1117 page).
 THEMES = {
     "day": dict(
-        canvas="#f7f7f3", panel="#fbfbf9", well="#ffffff", chip="#ffffff", line="#e4e4de",
-        ink="#111111", ink2="#33332f", muted="#66665f", faint="#9b9b93",
-        accent="#0e7c46", stroke="#1f9d5f", satellite="#111111",
+        canvas="#f6f7f4", panel="#fbfbf9", well="#ffffff", chip="#ffffff", line="#dde1db",
+        ink="#0b0f14", ink2="#2c333a", muted="#5f6770", faint="#9aa1a8",
+        accent="#0e7c46", stroke="#1f9d5f", satellite="#0b0f14",
     ),
     "night": dict(
-        canvas="#05080c", panel="#0f141a", well="#0a0e13", chip="#141a22", line="#232a33",
-        ink="#edf0f2", ink2="#c5ccd3", muted="#8b96a0", faint="#5e6974",
+        canvas="#04070a", panel="#0a0f14", well="#070b0f", chip="#0f161d", line="#1d2731",
+        ink="#e6edf3", ink2="#c2ccd6", muted="#7f8c98", faint="#4f5b67",
         accent="#5adc8c", stroke="#5adc8c", satellite="#e9fff1",
     ),
 }
 
 CDN = "https://cdn.jsdelivr.net/npm/"
 FONT_FILES = {
-    "serif": "@fontsource/instrument-serif@5.3.0/files/instrument-serif-latin-400-normal.woff2",
-    "serif-italic": "@fontsource/instrument-serif@5.3.0/files/instrument-serif-latin-400-italic.woff2",
     "sans": "@fontsource/inter@5.3.0/files/inter-latin-400-normal.woff2",
     "sans-medium": "@fontsource/inter@5.3.0/files/inter-latin-500-normal.woff2",
     "sans-semibold": "@fontsource/inter@5.3.0/files/inter-latin-600-normal.woff2",
     "mono": "@fontsource/jetbrains-mono@5.3.0/files/jetbrains-mono-latin-400-normal.woff2",
     "mono-medium": "@fontsource/jetbrains-mono@5.3.0/files/jetbrains-mono-latin-500-normal.woff2",
+    "mono-bold": "@fontsource/jetbrains-mono@5.3.0/files/jetbrains-mono-latin-700-normal.woff2",
 }
 ICONS = "simple-icons@16.34.0/icons/"
 # Simple Icons slugs; names in DRAWN are drawn here because Simple Icons doesn't carry them.
@@ -213,19 +217,13 @@ LOGOS = {
 }
 DRAWN = {"csharp", "aws", "linkedin", "globe"}
 
-# Orbit regimes drawn in the banner: name, radii, real period, seconds per loop, dashes.
-ORBITS = [
-    ("LEO", 74, 25, "92 min", 9.0, None),
-    ("MEO", 116, 40, "12 h", 17.0, "3 4"),
-    ("GEO", 162, 56, "23 h 56 m", 29.0, "1 3.5"),
-]
-
 MOTION_CSS = (
     ".pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.6s ease-out infinite}"
     "@keyframes pulse{0%{transform:scale(1);opacity:.6}100%{transform:scale(3.4);opacity:0}}"
     ".tw{animation:tw 5s ease-in-out infinite}"
     "@keyframes tw{0%,100%{opacity:1}50%{opacity:.15}}"
-    "@media (prefers-reduced-motion:reduce){.pulse,.tw{animation:none}.pulse{opacity:0}}"
+    ".blink{animation:blink 1.1s steps(1) infinite}@keyframes blink{50%{opacity:0}}"
+    "@media (prefers-reduced-motion:reduce){.pulse,.tw,.blink{animation:none}.pulse{opacity:0}}"
 )
 
 
@@ -421,9 +419,29 @@ class Svg:
 
 # ── Shared pieces ────────────────────────────────────────────────────────────
 
-def panel(svg: Svg, t, x: float, y: float, w: float, h: float, r: float = 16, fill: str | None = None):
+def dots(svg: Svg, t):
+    svg.define("dots", f'<pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">'
+                       f'<circle cx="1" cy="1" r=".7" fill="{t.ink}" fill-opacity=".09"/></pattern>')
+
+
+def brackets(svg: Svg, x: float, y: float, w: float, h: float, s: float, color: str, op: float = 1.0):
+    """HUD corner marks around a box."""
+    x1, y1 = x + w, y + h
+    d = (f"M{fmt(x)} {fmt(y + s)}V{fmt(y)}H{fmt(x + s)}M{fmt(x1 - s)} {fmt(y)}H{fmt(x1)}V{fmt(y + s)}"
+         f"M{fmt(x1)} {fmt(y1 - s)}V{fmt(y1)}H{fmt(x1 - s)}M{fmt(x + s)} {fmt(y1)}H{fmt(x)}V{fmt(y1 - s)}")
+    svg.add(f'<path d="{d}" fill="none" stroke="{color}" stroke-opacity="{op}" stroke-width="1.5"/>')
+
+
+def panel(svg: Svg, t, x: float, y: float, w: float, h: float, r: float = 4, fill: str | None = None,
+          grid: bool = True, corners: bool = True):
     svg.add(f'<rect x="{fmt(x + .5)}" y="{fmt(y + .5)}" width="{fmt(w - 1)}" height="{fmt(h - 1)}" '
             f'rx="{fmt(r)}" fill="{fill or t.panel}" stroke="{t.line}"/>')
+    if grid:
+        dots(svg, t)
+        svg.add(f'<rect x="{fmt(x + 1)}" y="{fmt(y + 1)}" width="{fmt(w - 2)}" height="{fmt(h - 2)}" '
+                f'rx="{fmt(r)}" fill="url(#dots)"/>')
+    if corners:
+        brackets(svg, x + .75, y + .75, w - 1.5, h - 1.5, 10, t.accent, .75)
 
 
 def status_dot(svg: Svg, x: float, y: float, color: str):
@@ -432,9 +450,14 @@ def status_dot(svg: Svg, x: float, y: float, color: str):
             f'<circle cx="{fmt(x)}" cy="{fmt(y)}" r="3" fill="{color}"/>')
 
 
-def eyebrow(svg: Svg, text: str, x: float, cy: float, size: float, color: str) -> float:
-    font = F["mono-medium"]
-    return svg.text(font, text.upper(), x, cy + font.cap(size) / 2, size, color, tracking=.18)
+def eyebrow(svg: Svg, text: str, x: float, cy: float, size: float, color: str, anchor: str = "start",
+            font: str = "mono-medium", tracking: float = .16) -> float:
+    f = F[font]
+    return svg.text(f, text.upper(), x, cy + f.cap(size) / 2, size, color, anchor=anchor, tracking=tracking)
+
+
+def eyebrow_width(text: str, size: float, font: str = "mono-medium", tracking: float = .16) -> float:
+    return F[font].width(text.upper(), size, tracking)
 
 
 def arrow(svg: Svg, x: float, y: float, s: float, color: str, width: float = 1.4):
@@ -470,11 +493,11 @@ def logo(svg: Svg, slug: str, x: float, y: float, size: float, color: str, bg: s
 
 
 def chip(svg: Svg, t, x: float, cy: float, label: str, font: Font, size: float, h: float, pad: float,
-         slug: str | None = None, logo_size: float = 0, gap: float = 0) -> float:
+         slug: str | None = None, logo_size: float = 0, gap: float = 0, r: float = 3) -> float:
     lw = logo_size + gap if slug else 0
     w = pad * 2 + lw + font.width(label, size)
     svg.add(f'<rect x="{fmt(x + .5)}" y="{fmt(cy - h / 2 + .5)}" width="{fmt(w - 1)}" height="{fmt(h - 1)}" '
-            f'rx="{fmt((h - 1) / 2)}" fill="{t.chip}" stroke="{t.line}"/>')
+            f'rx="{fmt(r)}" fill="{t.chip}" stroke="{t.line}"/>')
     if slug:
         logo(svg, slug, x + pad, cy - logo_size / 2, logo_size, t.ink2, t.chip)
     svg.text(font, label, x + pad + lw, cy + font.cap(size) / 2, size, t.ink2)
@@ -489,7 +512,6 @@ def chip_row(svg: Svg, t, x: float, cy: float, labels, font: Font, size: float, 
 
 
 def ellipse_d(rx: float, ry: float) -> str:
-    # Starts at the right end and runs counterclockwise on screen (prograde, seen from the north).
     return f"M{rx} 0A{rx} {ry} 0 1 0 {-rx} 0A{rx} {ry} 0 1 0 {rx} 0"
 
 
@@ -499,162 +521,250 @@ def glow_filter(svg: Svg):
                        '<feMergeNode in="SourceGraphic"/></feMerge></filter>')
 
 
-# ── Banner ───────────────────────────────────────────────────────────────────
+def pt(r: float, deg: float):
+    a = math.radians(deg)
+    return r * math.cos(a), r * math.sin(a)
+
+
+# ── Banner: the mission header ───────────────────────────────────────────────
+
+def telemetry_cells():
+    c = CONTENT
+    return [("Station", c["station"]), ("Primary", c["featured"]["name"]),
+            ("Modules", f"{len(c['projects']):02d} tracked"), ("Status", "Nominal")]
+
 
 def banner(t, mode: str) -> str:
     c = CONTENT
     night = mode == "night"
-    W, H = 840, 300
-    cx, cy, tilt = 628, 140, -14
-    x0 = 48
+    W, H = 840, 340
     svg = Svg(W, H, f"{c['name']}: {c['role']}. {c['fields']}.")
-    # Boxes around the words, so no star lands on a letter.
-    keep_out = [
-        (x0 - 8, 48, x0 + 24 + F["mono-medium"].width(c["role"].upper(), 11, .18), 76),
-        (x0 - 8, 76, x0 + 8 + F["serif"].width(c["name"], 84), 172),
-        (x0 - 8, 166, x0 + 10 + sum(F["serif-italic"].width(s, 25) for s in c[mode]), 204),
-        (x0 - 8, 236, x0 + 8 + F["mono"].width(c["fields"].upper(), 10, .18), 262),
-        (W - x0 - 8 - legend_width(), 236, W - x0 + 8, 262),
-    ]
-    svg.define("frame", f'<clipPath id="frame"><rect width="{W}" height="{H}" rx="20"/></clipPath>')
+    svg.define("frame", f'<clipPath id="frame"><rect width="{W}" height="{H}" rx="10"/></clipPath>')
     svg.add('<g clip-path="url(#frame)">')
-
     if night:
         svg.define("sky", '<linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">'
-                          '<stop offset="0" stop-color="#0b121a"/><stop offset="1" stop-color="#030508"/>'
+                          '<stop offset="0" stop-color="#0a1118"/><stop offset="1" stop-color="#020406"/>'
                           '</linearGradient>')
-        svg.define("nebula", f'<radialGradient id="nebula" gradientUnits="userSpaceOnUse" cx="{cx}" cy="{cy}" '
-                             f'r="300"><stop offset="0" stop-color="{t.accent}" stop-opacity=".13"/>'
-                             f'<stop offset="1" stop-color="{t.accent}" stop-opacity="0"/></radialGradient>')
-        svg.add(f'<rect width="{W}" height="{H}" fill="url(#sky)"/><rect width="{W}" height="{H}" fill="url(#nebula)"/>')
-        svg.animate()
-        rng = random.Random(1957)
-        stars = []
-        for _ in range(150):
-            x, y = rng.uniform(0, W), rng.uniform(0, H)
-            if any(a <= x <= b and top <= y <= bottom for a, top, b, bottom in keep_out):
-                continue
-            if x < 430 and 40 < y < 270 and rng.random() < .6:
-                continue  # keep the sky around the words quieter
-            r = rng.choice([.45, .55, .6, .7, .8, .9, 1.1, 1.4])
-            op = round(rng.uniform(.25, .9), 2)
-            twinkle = f' class="tw" style="animation-delay:-{rng.uniform(0, 5):.1f}s"' if rng.random() < .2 else ""
-            stars.append(f'<circle cx="{fmt(x)}" cy="{fmt(y)}" r="{r}" fill-opacity="{op}"{twinkle}/>')
-        svg.add(f'<g fill="#ffffff">{"".join(stars)}</g>')
+        svg.define("halo", f'<radialGradient id="halo" gradientUnits="userSpaceOnUse" cx="640" cy="190" r="260">'
+                           f'<stop offset="0" stop-color="{t.accent}" stop-opacity=".12"/>'
+                           f'<stop offset="1" stop-color="{t.accent}" stop-opacity="0"/></radialGradient>')
+        svg.add(f'<rect width="{W}" height="{H}" fill="url(#sky)"/><rect width="{W}" height="{H}" fill="url(#halo)"/>')
     else:
         svg.add(f'<rect width="{W}" height="{H}" fill="{t.canvas}"/>')
-        svg.define("grid", f'<pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">'
-                           f'<path d="M20 0H0V20" fill="none" stroke="{t.ink}" stroke-opacity=".06"/></pattern>')
-        svg.define("grid5", f'<pattern id="grid5" width="100" height="100" patternUnits="userSpaceOnUse" x="28">'
-                            f'<path d="M100 0H0V100" fill="none" stroke="{t.ink}" stroke-opacity=".07"/></pattern>')
-        svg.define("fade", f'<radialGradient id="fade" gradientUnits="userSpaceOnUse" cx="{cx}" cy="{cy}" r="330">'
-                           '<stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>'
-                           '</radialGradient>')
-        svg.define("gridmask", f'<mask id="gridmask"><rect width="{W}" height="{H}" fill="url(#fade)"/></mask>')
-        svg.add(f'<g mask="url(#gridmask)"><rect width="{W}" height="{H}" fill="url(#grid)"/>'
-                f'<rect width="{W}" height="{H}" fill="url(#grid5)"/></g>')
+    dots(svg, t)
+    svg.add(f'<rect width="{W}" height="{H}" fill="url(#dots)"/>')
 
-    orbit_system(svg, t, night, cx, cy, tilt)
-    svg.add("</g>")
-    svg.add(f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="19.5" fill="none" stroke="{t.line}"/>')
+    # Top bar
+    svg.add(f'<rect width="{W}" height="40" fill="{t.panel}" fill-opacity=".7"/>'
+            f'<path d="M0 40.5H{W}" stroke="{t.line}"/>')
+    status_dot(svg, 26, 20, t.accent)
+    x = 38 + eyebrow(svg, "Mission control", 38, 20, 10, t.ink2) + 12
+    eyebrow(svg, f"// {c['username']}", x, 20, 10, t.faint)
+    from datetime import datetime, timezone
+    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    right = W - 26
+    w = eyebrow(svg, "All systems nominal", right, 20, 10, t.accent, anchor="end")
+    eyebrow(svg, f"UTC {stamp}  ·", right - w - 10, 20, 10, t.faint, anchor="end")
+
+    radar(svg, t, night, 642, 192, 112)
 
     # Words
-    status_dot(svg, x0 + 4, 62, t.accent)
-    eyebrow(svg, c["role"], x0 + 16, 62, 11, t.ink2)
-    serif = F["serif"]
-    svg.text(serif, c["name"], x0 - serif.lsb(c["name"], 84), 148, 84, t.ink)
+    x0 = 32
+    eyebrow(svg, f"Callsign · {c['username']}", x0, 80, 9.5, t.faint)
+    bold = F["mono-bold"]
+    svg.text(bold, c["name"].upper(), x0 - bold.lsb(c["name"].upper(), 54), 140, 54, t.ink, tracking=-.01)
+    mm = F["mono-medium"]
+    px = x0 + svg.text(mm, "> ", x0, 176, 16, t.accent)
+    px += svg.text(mm, c["role"].upper(), px, 176, 16, t.ink, tracking=.04)
+    svg.animate()
+    svg.add(f'<rect class="blink" x="{fmt(px + 6)}" y="{fmt(176 - mm.cap(16) - 1)}" width="9" '
+            f'height="{fmt(mm.cap(16) + 3)}" fill="{t.accent}"/>')
     lead, stress, tail = c[mode]
-    svg.runs(F["serif-italic"], [(lead, t.muted), (stress, t.ink), (tail, t.muted)], x0, 190, 25)
-    svg.text(F["mono"], c["fields"].upper(), x0, 252, 10, t.muted, tracking=.18)
-    legend(svg, t, night, W - x0, 252)
+    x = x0
+    for s, font, color in ((lead, "sans", t.muted), (stress, "sans-semibold", t.ink), (tail, "sans", t.muted)):
+        x += svg.text(F[font], s, x, 210, 15.5, color)
+    svg.text(F["mono"], c["fields"].upper(), x0, 236, 10, t.muted, tracking=.14)
+
+    # Telemetry strip
+    cells = telemetry_cells()
+    sx, sy, sw, sh = x0, 264, 472, 48
+    svg.add(f'<rect x="{sx + .5}" y="{sy + .5}" width="{sw - 1}" height="{sh - 1}" rx="3" fill="{t.panel}" '
+            f'stroke="{t.line}"/>')
+    brackets(svg, sx + .75, sy + .75, sw - 1.5, sh - 1.5, 7, t.accent, .75)
+    cw = sw / len(cells)
+    for i, (label, value) in enumerate(cells):
+        cx = sx + cw * i
+        if i:
+            svg.add(f'<path d="M{fmt(cx)} {sy + 10}V{sy + sh - 10}" stroke="{t.line}"/>')
+        eyebrow(svg, label, cx + 14, sy + 16, 8, t.faint)
+        svg.text(F["mono-medium"], value.upper(), cx + 14, sy + 36, 11.5,
+                 t.accent if label == "Status" else t.ink, tracking=.04)
+
+    svg.add("</g>")
+    svg.add(f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="9.5" fill="none" stroke="{t.line}"/>')
     return svg.render()
 
 
-def orbit_system(svg: Svg, t, night: bool, cx: float, cy: float, tilt: float):
+def radar(svg: Svg, t, night: bool, cx: float, cy: float, r: float):
     line = t.accent if night else t.ink
-    svg.add(f'<g transform="translate({cx} {cy}) rotate({tilt})">')
-    for i, (_, rx, ry, _, _, dash) in enumerate(ORBITS):
-        op = (.34, .27, .21)[i] if night else (.55, .45, .38)[i]
-        da = f' stroke-dasharray="{dash}"' if dash else ""
-        svg.add(f'<path d="{ellipse_d(rx, ry)}" fill="none" stroke="{line}" stroke-opacity="{op}"{da}/>')
-
-    # The planet, its equator in the orbital plane.
-    svg.define("globe", '<clipPath id="globe"><circle r="16"/></clipPath>')
+    svg.add(f'<g transform="translate({cx} {cy})">')
     if night:
-        svg.define("atmo", f'<radialGradient id="atmo"><stop offset=".45" stop-color="{t.accent}" stop-opacity=".22"/>'
-                           f'<stop offset="1" stop-color="{t.accent}" stop-opacity="0"/></radialGradient>')
-        svg.define("planet", '<radialGradient id="planet" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#21384a"/>'
-                             '<stop offset="1" stop-color="#060b10"/></radialGradient>')
-        svg.add(f'<circle r="34" fill="url(#atmo)"/><circle r="16" fill="url(#planet)"/>')
+        svg.define("scope", f'<radialGradient id="scope"><stop offset="0" stop-color="{t.accent}" '
+                            f'stop-opacity=".07"/><stop offset="1" stop-color="{t.accent}" stop-opacity=".02"/>'
+                            f'</radialGradient>')
+        svg.add(f'<circle r="{r}" fill="url(#scope)"/>')
     else:
-        svg.add(f'<path d="M0-30V30M-30 0h8M22 0h8" stroke="{t.ink}" stroke-opacity=".35" stroke-dasharray="2 3"/>'
-                f'<circle r="16" fill="{t.well}"/>')
-    svg.add(f'<g clip-path="url(#globe)" fill="none" stroke="{line}" stroke-opacity="{.25 if night else .3}" '
-            f'stroke-width=".8"><ellipse rx="7.5" ry="16"/><ellipse rx="13.5" ry="16"/>'
-            f'<path d="M0-16V16M-16 0H16M-16-8H16M-16 8H16"/></g>')
-    svg.add(f'<circle r="16" fill="none" stroke="{line}" stroke-opacity="{.6 if night else .9}" '
-            f'stroke-width="{1 if night else 1.1}"/>')
+        svg.add(f'<circle r="{r}" fill="{t.well}"/>')
+    for k, op in ((1, .45), (2 / 3, .22), (1 / 3, .22)):
+        svg.add(f'<circle r="{fmt(r * k)}" fill="none" stroke="{line}" stroke-opacity="{op}"/>')
+    svg.add(f'<path d="M{-r} 0H{r}M0 {-r}V{r}" stroke="{line}" stroke-opacity=".16" stroke-dasharray="2 4"/>')
+    ticks = ""
+    for a in range(0, 360, 10):
+        inner = r - (8 if a % 30 == 0 else 4)
+        (x1, y1), (x2, y2) = pt(inner, a), pt(r, a)
+        ticks += f"M{fmt(x1)} {fmt(y1)}L{fmt(x2)} {fmt(y2)}"
+    svg.add(f'<path d="{ticks}" stroke="{line}" stroke-opacity=".45"/>')
+    for label, a in (("000", -90), ("090", 0), ("180", 90), ("270", 180)):
+        x, y = pt(r + 13, a)
+        svg.text(F["mono"], label, x, y + F["mono"].cap(8) / 2, 8, t.faint, anchor="middle")
 
+    # Orbit with a satellite riding it
+    d = ellipse_d(r * .82, r * .32)
+    svg.add(f'<g transform="rotate(-24)"><path d="{d}" fill="none" stroke="{t.stroke}" stroke-opacity=".5" '
+            f'stroke-dasharray="1 3"/>')
     if night:
         glow_filter(svg)
-    for i, (_, rx, ry, _, dur, _) in enumerate(ORBITS):
-        d = ellipse_d(rx, ry)
-        begin = f"-{dur * (.12, .55, .8)[i]:.2f}s"
-        # A fading trail: three dashes of falling opacity that all end at the satellite.
-        for length, op in ((120, .12), (64, .26), (26, .6)):
-            svg.add(f'<path d="{d}" pathLength="1000" fill="none" stroke="{t.stroke}" stroke-opacity="{op}" '
-                    f'stroke-width="1.6" stroke-linecap="round" stroke-dasharray="{length} {1000 - length}" '
-                    f'stroke-dashoffset="{length}"><animate attributeName="stroke-dashoffset" '
-                    f'values="{length};{length - 1000}" dur="{dur}s" begin="{begin}" repeatCount="indefinite"/></path>')
-        if night:
-            dot = f'<circle r="2.3" fill="{t.satellite}" filter="url(#glow)"/>'
-        else:
-            dot = f'<circle r="2.7" fill="{t.well}" stroke="{t.satellite}" stroke-width="1.2"/>'
-        svg.add(f'<g>{dot}<animateMotion dur="{dur}s" begin="{begin}" repeatCount="indefinite" path="{d}"/></g>')
+        dot = f'<circle r="2.4" fill="{t.satellite}" filter="url(#glow)"/>'
+    else:
+        dot = f'<circle r="2.8" fill="{t.well}" stroke="{t.satellite}" stroke-width="1.2"/>'
+    svg.add(f'<g>{dot}<animateMotion dur="14s" begin="-3s" repeatCount="indefinite" path="{d}"/></g></g>')
+
+    # Blips: one per project module
+    svg.animate()
+    projects = CONTENT["projects"]
+    for i, p in enumerate(projects):
+        ang = -70 + i * 360 / len(projects) + (11 if i % 2 else -7)
+        x, y = pt(r * (.5 if i % 2 else .8), ang)
+        svg.add(f'<circle cx="{fmt(x)}" cy="{fmt(y)}" r="5" fill="{t.accent}" fill-opacity=".14"/>'
+                f'<circle class="tw" style="animation-delay:-{i * .7:.1f}s" cx="{fmt(x)}" cy="{fmt(y)}" r="2.2" '
+                f'fill="{t.accent}"/>')
+        label = p.get("code", p["name"].split()[0]).upper()[:8]
+        svg.text(F["mono"], label, x + 7, y + 3, 7.5, t.muted, tracking=.08)
+
+    # Sweep: thin sectors fading behind a leading edge, turning clockwise
+    n, step = 16, 2.5
+    sweep = ""
+    for i in range(n):
+        a2, a1 = -i * step, -(i + 1) * step
+        (x1, y1), (x2, y2) = pt(r, a1), pt(r, a2)
+        sweep += (f'<path d="M0 0L{fmt(x1)} {fmt(y1)}A{r} {r} 0 0 1 {fmt(x2)} {fmt(y2)}Z" '
+                  f'fill="{t.accent}" fill-opacity="{.2 * (1 - i / n):.3f}"/>')
+    svg.add(f'<g>{sweep}<path d="M0 0H{r}" stroke="{t.stroke}" stroke-width="1.3"/>'
+            f'<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="7s" '
+            f'repeatCount="indefinite"/></g>')
+    svg.add(f'<circle r="4" fill="{t.panel}" stroke="{t.accent}" stroke-width="1.5"/>')
     svg.add("</g>")
-
-
-def legend_width() -> float:
-    return sum(F["mono"].width(f"{name} {period}", 9.5, .06) + 42 for name, _, _, period, _, _ in ORBITS) - 20
-
-
-def legend(svg: Svg, t, night: bool, right: float, baseline: float):
-    font, size = F["mono"], 9.5
-    x = right
-    for name, _, _, period, _, dash in reversed(ORBITS):
-        label = f"{name} {period}"
-        x -= font.width(label, size, .06)
-        svg.text(font, label, x, baseline, size, t.muted, tracking=.06)
-        ly = baseline - font.cap(size) / 2
-        da = f' stroke-dasharray="{dash}"' if dash else ""
-        svg.add(f'<path d="M{fmt(x - 22)} {fmt(ly)}h15" stroke="{t.accent if night else t.ink}" '
-                f'stroke-opacity=".75"{da}/>')
-        x -= 22 + 20
+    svg.text(F["mono"], f"SCAN · {len(projects):02d} MODULES IN RANGE", cx, cy + r + 28, 8.5, t.faint,
+             anchor="middle", tracking=.14)
 
 
 # ── Section headers ──────────────────────────────────────────────────────────
 
-def section_header(n: int, label: str, t) -> str:
-    num_font, serif = F["mono-medium"], F["serif"]
-    size, baseline = 30, 33
-    num = f"{n:02d}"
-    num_w = num_font.width(num, 11, .08)
-    rule_x = num_w + 9
-    label_x = rule_x + 26
-    w = label_x + serif.width(label, size) + 2
-    svg = Svg(math.ceil(w), 44, label)
-    mid = baseline - serif.cap(size) / 2
-    svg.text(num_font, num, 0, mid + num_font.cap(11) / 2, 11, t.accent, tracking=.08)
-    svg.add(f'<path d="M{fmt(rule_x)} {fmt(mid)}h17" stroke="{t.accent}" stroke-opacity=".55"/>')
-    svg.text(serif, label, label_x - serif.lsb(label, size), baseline, size, t.ink)
+def section_header(n: int, label: str, sub: str, t) -> str:
+    W, H, mid = 840, 40, 22
+    svg = Svg(W, H, f"{label} ({sub})")
+    mm, bold = F["mono-medium"], F["mono-bold"]
+    x = svg.text(mm, f"[{n:02d}]", 0, mid + mm.cap(12) / 2, 12, t.accent, tracking=.04) + 12
+    x += svg.text(bold, label.upper(), x, mid + bold.cap(18) / 2, 18, t.ink, tracking=.06) + 16
+    sw = eyebrow(svg, f"// {sub}", W, mid, 9.5, t.faint, anchor="end", font="mono")
+    end = W - sw - 16
+    ticks = "".join(f"M{fmt(tx)} {mid - 3}V{mid + 3}" for tx in range(int(x) + 40, int(end) - 4, 24))
+    svg.add(f'<path d="M{fmt(x)} {mid + .5}H{fmt(end)}" stroke="{t.line}"/>'
+            f'<path d="{ticks}" stroke="{t.line}"/>'
+            f'<path d="M{fmt(x)} {mid + .5}h24" stroke="{t.accent}" stroke-width="1.5"/>')
     return svg.render()
 
 
-# ── Stack ────────────────────────────────────────────────────────────────────
+# ── About: crew manifest ─────────────────────────────────────────────────────
+
+def rich_words(text: str):
+    """Markdown with **bold** and [links](url) as words, each a list of (text, bold) runs."""
+    text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
+    words: list[list[tuple[str, bool]]] = []
+    glue = False  # whether the next token continues the previous word, e.g. "Orbica" + ","
+    for part in re.split(r"(\*\*.+?\*\*)", text):
+        if not part:
+            continue
+        bold = part.startswith("**")
+        body = part[2:-2] if bold else part
+        for j, tok in enumerate(body.split(" ")):
+            if tok:
+                if j == 0 and glue and words:
+                    words[-1].append((tok, bold))
+                else:
+                    words.append([(tok, bold)])
+        glue = not body.endswith(" ")
+    return words
+
+
+def plain(text: str) -> str:
+    return re.sub(r"\*\*|\[|\]\([^)]+\)", "", text)
+
+
+def rich_font(bold: bool) -> Font:
+    return F["sans-semibold"] if bold else F["sans"]
+
+
+def rich_wrap(words, size: float, max_width: float):
+    space = F["sans"].width(" ", size)
+    lines, line, w = [], [], 0.0
+    for word in words:
+        ww = sum(rich_font(b).width(s, size) for s, b in word)
+        if line and w + space + ww > max_width:
+            lines.append(line)
+            line, w = [], 0.0
+        w += (space if line else 0) + ww
+        line.append(word)
+    return lines + [line] if line else lines
+
+
+ABOUT_SIZE, ABOUT_LEAD, ABOUT_COL = 13.5, 21, 168
+
+
+def about(t) -> str:
+    rows = CONTENT["about"]
+    W = 840
+    text_w = W - ABOUT_COL - 32
+    wrapped = [rich_wrap(rich_words(text), ABOUT_SIZE, text_w) for _, text in rows]
+    heights = [46 + ABOUT_LEAD * (len(lines) - 1) for lines in wrapped]
+    H = sum(heights) + 12
+    svg = Svg(W, H, "Crew manifest. " + " ".join(
+        f"{label}: {plain(text)}" for label, text in rows))
+    panel(svg, t, 0, 0, W, H)
+    space = F["sans"].width(" ", ABOUT_SIZE)
+    y = 6
+    for i, ((label, _), lines, h) in enumerate(zip(rows, wrapped, heights)):
+        if i:
+            svg.add(f'<path d="M24 {y}H{W - 24}" stroke="{t.line}" stroke-dasharray="2 3"/>')
+        base = y + 28
+        mm = F["mono-medium"]
+        svg.text(mm, f"{i + 1:02d}", 28, base, 10, t.accent, tracking=.1)
+        svg.text(mm, label.upper(), 56, base, 10, t.ink2, tracking=.16)
+        for j, line in enumerate(lines):
+            x = ABOUT_COL
+            for word in line:
+                for s, b in word:
+                    x += svg.text(rich_font(b), s, x, base + ABOUT_LEAD * j, ABOUT_SIZE, t.ink if b else t.ink2)
+                x += space
+        y += h
+    return svg.render()
+
+
+# ── Stack: subsystems ────────────────────────────────────────────────────────
 
 def stack(t) -> str:
     rows = CONTENT["stack"]
-    W, top, pitch, h = 840, 24, 46, 30
+    W, top, pitch, h = 840, 22, 46, 30
     H = top * 2 + pitch * (len(rows) - 1) + h
     svg = Svg(W, H, "Stack. " + " ".join(f"{group}: {', '.join(items)}." for group, items in rows))
     panel(svg, t, 0, 0, W, H)
@@ -662,15 +772,95 @@ def stack(t) -> str:
     for i, (group, items) in enumerate(rows):
         cy = top + h / 2 + pitch * i
         if i:
-            svg.add(f'<path d="M28 {fmt(cy - pitch / 2)}H{W - 28}" stroke="{t.line}" stroke-opacity=".7"/>')
-        eyebrow(svg, group, 28, cy, 9.5, t.muted)
+            svg.add(f'<path d="M24 {fmt(cy - pitch / 2)}H{W - 24}" stroke="{t.line}" stroke-dasharray="2 3"/>')
+        svg.add(f'<rect x="28" y="{fmt(cy - 3)}" width="6" height="6" rx="1" fill="{t.accent}"/>')
+        eyebrow(svg, group, 44, cy, 9.5, t.muted)
         x = 172
         for item in items:
             x += chip(svg, t, x, cy, item, font, size, h, 11, LOGOS.get(item), 14, 7) + 8
     return svg.render()
 
 
-# ── Featured project ─────────────────────────────────────────────────────────
+# ── Featured project: primary mission ────────────────────────────────────────
+
+def featured(t, mode: str) -> str:
+    p = CONTENT["featured"]
+    night = mode == "night"
+    W = 840
+    mx, my, mw, mh = 436.0, 64.0, 376.0, 188.0
+    x0, col = 28, 380
+    bold = F["mono-bold"]
+    taglines = wrap(F["sans-medium"], p["tagline"], 15, col)
+    descriptions = wrap(F["sans"], p["description"], 13, col)
+    y_name = my + 46
+    y_tag = y_name + 36
+    y_desc = y_tag + 21 * (len(taglines) - 1) + 26
+    chips_cy = max(y_desc + 20 * (len(descriptions) - 1) + 30, my + mh - 12)
+    H = max(my + mh, chips_cy + 12) + 28
+    svg = Svg(W, H, alt_for(p))
+    panel(svg, t, 0, 0, W, H)
+
+    # Header bar
+    svg.add(f'<path d="M1 40.5H{W - 1}" stroke="{t.line}"/>')
+    x = 28 + eyebrow(svg, "Primary mission", 28, 20, 9.5, t.ink2) + 10
+    eyebrow(svg, "· M-01", x, 20, 9.5, t.faint)
+    w = eyebrow(svg, p["label"], W - 28, 20, 9.5, t.accent, anchor="end")
+    status_dot(svg, W - 28 - w - 12, 20, t.accent)
+
+    def at(lon: float, lat: float):
+        return mx + (lon + 180) / 360 * mw, my + (90 - lat) / 180 * mh
+
+    svg.define("map", f'<clipPath id="map"><rect x="{fmt(mx)}" y="{fmt(my)}" width="{fmt(mw)}" '
+                      f'height="{fmt(mh)}" rx="3"/></clipPath>')
+    svg.add(f'<rect x="{fmt(mx)}" y="{fmt(my)}" width="{fmt(mw)}" height="{fmt(mh)}" rx="3" fill="{t.well}"/>')
+    svg.add('<g clip-path="url(#map)">')
+    decl, sun_lon = math.radians(14), 30
+    term = [at(lon, math.degrees(math.atan(-math.cos(math.radians(lon - sun_lon)) / math.tan(decl))))
+            for lon in range(-180, 181, 5)]
+    svg.add(f'<path d="{polyline(term + [at(180, -90), at(-180, -90)])}Z" fill="{"#000" if night else t.ink}" '
+            f'fill-opacity="{.32 if night else .045}"/>')
+    grid = t.accent if night else t.ink
+    lines = "".join(f"M{fmt(at(lon, 0)[0])} {fmt(my)}V{fmt(my + mh)}" for lon in range(-150, 180, 30))
+    lines += "".join(f"M{fmt(mx)} {fmt(at(0, lat)[1])}H{fmt(mx + mw)}" for lat in (-60, -30, 30, 60))
+    svg.add(f'<path d="{lines}" fill="none" stroke="{grid}" stroke-opacity="{.1 if night else .08}"/>')
+    svg.add(f'<path d="M{fmt(mx)} {fmt(at(0, 0)[1])}H{fmt(mx + mw)}" stroke="{grid}" '
+            f'stroke-opacity="{.24 if night else .2}"/>')
+    shift = 360 / 1436.07 * 92.68
+    previous = [at(*q) for q in ground_track(-168 + shift)]
+    svg.add(f'<path d="{polyline(previous)}" fill="none" stroke="{t.stroke}" stroke-opacity=".38" '
+            f'stroke-dasharray="2 3"/>')
+    current = [at(*q) for q in ground_track(-168)]
+    svg.add(f'<path id="track" d="{polyline(current)}" fill="none" stroke="{t.stroke}" stroke-width="1.5" '
+            f'stroke-opacity=".9"/>')
+    if night:
+        glow_filter(svg)
+        dot = f'<circle r="3" fill="{t.satellite}" filter="url(#glow)"/>'
+    else:
+        dot = f'<circle r="3.2" fill="{t.well}" stroke="{t.satellite}" stroke-width="1.3"/>'
+    reticle = (f'<circle r="14" fill="none" stroke="{t.accent}" stroke-opacity=".6" stroke-width=".8" '
+               f'stroke-dasharray="3 3"/><path d="M-20 0h5M15 0h5M0-20v5M0 15v5" stroke="{t.accent}" '
+               f'stroke-opacity=".8"/>')
+    svg.add(f'<g>{reticle}{dot}<animateMotion dur="16s" begin="-5s" repeatCount="indefinite">'
+            f'<mpath href="#track"/></animateMotion></g>')
+    svg.add("</g>")
+    svg.add(f'<rect x="{fmt(mx + .5)}" y="{fmt(my + .5)}" width="{fmt(mw - 1)}" height="{fmt(mh - 1)}" rx="2.5" '
+            f'fill="none" stroke="{t.line}"/>')
+    brackets(svg, mx - 4, my - 4, mw + 8, mh + 8, 9, t.accent, .8)
+    cap, caption = F["mono"], "ISS GROUND TRACK · I 51.6° · T 92.7 MIN"
+    cw = cap.width(caption, 8.5, .06)
+    svg.add(f'<rect x="{fmt(mx + mw - cw - 22)}" y="{fmt(my + mh - 26)}" width="{fmt(cw + 14)}" height="16" rx="2" '
+            f'fill="{t.well}" fill-opacity=".9" stroke="{t.line}"/>')
+    svg.text(cap, caption, mx + mw - 15, my + mh - 18 + cap.cap(8.5) / 2, 8.5, t.muted, anchor="end", tracking=.06)
+
+    # Words
+    svg.text(bold, p["name"].upper(), x0 - bold.lsb(p["name"].upper(), 42), y_name, 42, t.ink, tracking=.02)
+    for i, line in enumerate(taglines):
+        svg.text(F["sans-medium"], line, x0, y_tag + 21 * i, 15, t.ink)
+    for i, line in enumerate(descriptions):
+        svg.text(F["sans"], line, x0, y_desc + 20 * i, 13, t.muted)
+    chip_row(svg, t, x0, chips_cy, p["stack"], F["mono"], 10, 24, 10)
+    return svg.render()
+
 
 def ground_track(lon0: float, inclination: float = 51.6, period: float = 92.68, n: int = 180):
     """(lon, lat) of one circular orbit's ground track, with the Earth turning underneath."""
@@ -692,89 +882,16 @@ def polyline(points) -> str:
     return "M" + "L".join(f"{fmt(x)} {fmt(y)}" for x, y in points)
 
 
-def featured(t, mode: str) -> str:
-    p = CONTENT["featured"]
-    night = mode == "night"
-    # Map: an equirectangular Earth with the ISS ground track (i 51.6°, T 92.7 min).
-    mx, my, mw, mh = 436.0, 32.0, 372.0, 186.0
-    x0, col = 32, 384
-    taglines = wrap(F["sans-medium"], p["tagline"], 15, col)
-    descriptions = wrap(F["sans"], p["description"], 13, col)
-    y_tag = my + 98
-    y_desc = y_tag + 21 * (len(taglines) - 1) + 26
-    # The chips sit on the map's bottom edge unless the words run longer than the map.
-    chips_cy = max(y_desc + 20 * (len(descriptions) - 1) + 28, my + mh - 12)
-    W, H = 840, max(my + mh, chips_cy + 12) + 32
-    svg = Svg(W, H, alt_for(p))
-    panel(svg, t, 0, 0, W, H)
+# ── Project cards: modules ───────────────────────────────────────────────────
 
-    def at(lon: float, lat: float):
-        return mx + (lon + 180) / 360 * mw, my + (90 - lat) / 180 * mh
-
-    svg.define("map", f'<clipPath id="map"><rect x="{fmt(mx)}" y="{fmt(my)}" width="{fmt(mw)}" '
-                      f'height="{fmt(mh)}" rx="10"/></clipPath>')
-    svg.add(f'<rect x="{fmt(mx)}" y="{fmt(my)}" width="{fmt(mw)}" height="{fmt(mh)}" rx="10" fill="{t.well}"/>')
-    svg.add('<g clip-path="url(#map)">')
-    # Night side (sun over 14°N): south of the terminator.
-    decl, sun_lon = math.radians(14), 30
-    term = [at(lon, math.degrees(math.atan(-math.cos(math.radians(lon - sun_lon)) / math.tan(decl))))
-            for lon in range(-180, 181, 5)]
-    svg.add(f'<path d="{polyline(term + [at(180, -90), at(-180, -90)])}Z" fill="{"#000" if night else t.ink}" '
-            f'fill-opacity="{.32 if night else .045}"/>')
-    grid = t.accent if night else t.ink
-    lines = "".join(f"M{fmt(at(lon, 0)[0])} {fmt(my)}V{fmt(my + mh)}" for lon in range(-150, 180, 30))
-    lines += "".join(f"M{fmt(mx)} {fmt(at(0, lat)[1])}H{fmt(mx + mw)}" for lat in (-60, -30, 30, 60))
-    svg.add(f'<path d="{lines}" fill="none" stroke="{grid}" stroke-opacity="{.09 if night else .08}"/>')
-    svg.add(f'<path d="M{fmt(mx)} {fmt(at(0, 0)[1])}H{fmt(mx + mw)}" stroke="{grid}" '
-            f'stroke-opacity="{.22 if night else .2}"/>')
-    shift = 360 / 1436.07 * 92.68  # how far west each pass lands
-    previous = [at(*pt) for pt in ground_track(-168 + shift)]
-    svg.add(f'<path d="{polyline(previous)}" fill="none" stroke="{t.stroke}" stroke-opacity=".38" '
-            f'stroke-dasharray="2 3"/>')
-    current = [at(*pt) for pt in ground_track(-168)]
-    svg.add(f'<path id="track" d="{polyline(current)}" fill="none" stroke="{t.stroke}" stroke-width="1.5" '
-            f'stroke-opacity=".9"/>')
-    if night:
-        glow_filter(svg)
-        dot = f'<circle r="3" fill="{t.satellite}" filter="url(#glow)"/>'
-    else:
-        dot = f'<circle r="3.2" fill="{t.well}" stroke="{t.satellite}" stroke-width="1.3"/>'
-    svg.add(f'<g><circle r="16" fill="{t.accent}" fill-opacity=".1" stroke="{t.accent}" stroke-opacity=".45" '
-            f'stroke-width=".8"/>{dot}<animateMotion dur="16s" begin="-5s" repeatCount="indefinite">'
-            f'<mpath href="#track"/></animateMotion></g>')
-    svg.add("</g>")
-    svg.add(f'<rect x="{fmt(mx + .5)}" y="{fmt(my + .5)}" width="{fmt(mw - 1)}" height="{fmt(mh - 1)}" rx="9.5" '
-            f'fill="none" stroke="{t.line}"/>')
-    # Map key, bottom right, below the southernmost point of the track (51.6°S).
-    cap, caption = F["mono"], "ISS ground track · i 51.6° · T 92.7 min"
-    cw = cap.width(caption, 9, .04)
-    svg.add(f'<rect x="{fmt(mx + mw - cw - 22)}" y="{fmt(my + mh - 26)}" width="{fmt(cw + 14)}" height="16" rx="8" '
-            f'fill="{t.well}" fill-opacity=".85"/>')
-    svg.text(cap, caption, mx + mw - 15, my + mh - 18 + cap.cap(9) / 2, 9, t.muted, anchor="end", tracking=.04)
-
-    # Words
-    status_dot(svg, x0 + 4, my + 5, t.accent)
-    eyebrow(svg, p["label"], x0 + 15, my + 5, 10, t.accent)
-    serif = F["serif"]
-    svg.text(serif, p["name"], x0 - serif.lsb(p["name"], 58), my + 68, 58, t.ink)
-    for i, line in enumerate(taglines):
-        svg.text(F["sans-medium"], line, x0, y_tag + 21 * i, 15, t.ink)
-    for i, line in enumerate(descriptions):
-        svg.text(F["sans"], line, x0, y_desc + 20 * i, 13, t.muted)
-    chip_row(svg, t, x0, chips_cy, p["stack"], F["mono"], 10, 24, 10)
-    return svg.render()
-
-
-# ── Project cards ────────────────────────────────────────────────────────────
-
-CARD_W, CARD_GAP, CARD_PAD = 420, 20, 24
+CARD_W, CARD_GAP, CARD_PAD = 420, 20, 22
 
 
 def card_text(p):
     inner = CARD_W - CARD_GAP / 2 - CARD_PAD * 2
     taglines = wrap(F["sans-medium"], p["tagline"], 13.5, inner)
     descriptions = wrap(F["sans"], p["description"], 12.5, inner)
-    y_tag = 124
+    y_tag = 132
     y_desc = y_tag + 19 * (len(taglines) - 1) + 23
     bottom = y_desc + 18 * (len(descriptions) - 1)
     return taglines, y_tag, descriptions, y_desc, bottom
@@ -841,17 +958,31 @@ def card_icon(svg: Svg, kind: str, x: float, y: float, t):
     svg.add(f'<g transform="translate({fmt(x)} {fmt(y)})">{body}</g>')
 
 
-def card(p, t, side: str, H: float) -> str:
+def is_live(p) -> bool:
+    return "github.com" not in p["url"]
+
+
+def card(p, n: int, t, side: str, H: float) -> str:
     svg = Svg(CARD_W, H, alt_for(p))
     x0 = 0 if side == "left" else CARD_GAP / 2
     w = CARD_W - CARD_GAP / 2
     panel(svg, t, x0, 0, w, H)
-    left = x0 + CARD_PAD
-    card_icon(svg, p["icon"], left, 22, t)
-    eyebrow(svg, p["label"], left + 44, 38, 9.5, t.muted)
-    arrow(svg, x0 + w - CARD_PAD - 10, 33, 10, t.faint)
-    serif = F["serif"]
-    svg.text(serif, p["name"], left - serif.lsb(p["name"], 32), 98, 32, t.ink)
+    left, right = x0 + CARD_PAD, x0 + w - CARD_PAD
+    card_icon(svg, p["icon"], left, 20, t)
+    eyebrow(svg, f"Module M-{n:02d}", left + 46, 29, 9.5, t.accent)
+    eyebrow(svg, p["label"], left + 46, 45, 9, t.muted)
+    # Status tag and link arrow
+    arrow(svg, right - 10, 31, 10, t.faint)
+    status = "Live" if is_live(p) else "Source"
+    tw = eyebrow_width(status, 8.5) + 16
+    tx = right - 22 - tw
+    color = t.accent if is_live(p) else t.muted
+    svg.add(f'<rect x="{fmt(tx + .5)}" y="27.5" width="{fmt(tw - 1)}" height="17" rx="2" fill="none" '
+            f'stroke="{color}" stroke-opacity=".6"/>')
+    eyebrow(svg, status, tx + 8, 36, 8.5, color)
+    svg.add(f'<path d="M{fmt(x0 + 1)} 70.5H{fmt(x0 + w - 1)}" stroke="{t.line}" stroke-dasharray="2 3"/>')
+    bold = F["mono-bold"]
+    svg.text(bold, p["name"].upper(), left - bold.lsb(p["name"].upper(), 21), 106, 21, t.ink, tracking=.02)
     taglines, y_tag, descriptions, y_desc, _ = card_text(p)
     for i, line in enumerate(taglines):
         svg.text(F["sans-medium"], line, left, y_tag + 19 * i, 13.5, t.ink)
@@ -861,79 +992,72 @@ def card(p, t, side: str, H: float) -> str:
     return svg.render()
 
 
-# ── Currently learning ───────────────────────────────────────────────────────
+# ── Currently learning: training queue ───────────────────────────────────────
 
 def learning(t) -> str:
     topics = CONTENT["learning"]
-    W, cols, pad, row_h = 840, 2, 8, 40
+    W, cols, pad, row_h = 840, 2, 8, 42
     rows = math.ceil(len(topics) / cols)
     H = pad * 2 + row_h * rows
     svg = Svg(W, H, "Currently learning: " + ", ".join(topics) + ".")
     panel(svg, t, 0, 0, W, H)
     for r in range(1, rows):
-        svg.add(f'<path d="M28 {pad + row_h * r}H{W - 28}" stroke="{t.line}" stroke-opacity=".7"/>')
+        svg.add(f'<path d="M24 {pad + row_h * r}H{W - 24}" stroke="{t.line}" stroke-dasharray="2 3"/>')
+    svg.add(f'<path d="M420.5 {pad + 10}V{H - pad - 10}" stroke="{t.line}"/>')
     font, size, col_w = F["sans-medium"], 13.5, (W - 56) / cols
+    mm = F["mono-medium"]
     for i, topic in enumerate(topics):
-        x, cy = 28 + (i // rows) * col_w, pad + row_h * (i % rows + .5)
-        svg.add(f'<circle cx="{fmt(x + 5)}" cy="{fmt(cy)}" r="4.5" fill="none" stroke="{t.accent}" '
-                f'stroke-opacity=".55"/><circle cx="{fmt(x + 5)}" cy="{fmt(cy)}" r="1.7" fill="{t.accent}"/>')
-        svg.text(font, topic, x + 21, cy + font.cap(size) / 2, size, t.ink2)
+        x, cy = 28 + (i // rows) * (col_w + 12), pad + row_h * (i % rows + .5)
+        svg.text(mm, f"T-{i + 1:02d}", x, cy + mm.cap(10) / 2, 10, t.accent, tracking=.08)
+        svg.text(F["mono"], ">", x + 44, cy + mm.cap(12) / 2, 12, t.faint)
+        svg.text(font, topic, x + 60, cy + font.cap(size) / 2, size, t.ink2)
     return svg.render()
 
 
-# ── Connect ──────────────────────────────────────────────────────────────────
+# ── Connect: comms ───────────────────────────────────────────────────────────
 
 def button(label: str, slug: str, t, mode: str, primary: bool) -> str:
-    font, size, h, pad, icon, gap = F["sans-medium"], 14, 42, 18, 16, 9
-    w = pad * 2 + icon + gap + font.width(label, size) + 12 + 9
-    svg = Svg(math.ceil(w), h, label)
+    font, size, h, pad, icon, gap = F["mono-medium"], 13, 42, 18, 16, 10
+    w = math.ceil(pad * 2 + icon + gap + font.width(label, size, .02) + 12 + 9)
+    svg = Svg(w, h, label)
     if primary:
         fill = t.ink if mode == "day" else t.accent
         color = "#ffffff" if mode == "day" else "#04140b"
-        svg.add(f'<rect width="{fmt(math.ceil(w))}" height="{h}" rx="{h / 2}" fill="{fill}"/>')
+        svg.add(f'<rect width="{w}" height="{h}" rx="4" fill="{fill}"/>')
     else:
         fill, color = t.panel, t.ink
-        svg.add(f'<rect x=".5" y=".5" width="{fmt(math.ceil(w) - 1)}" height="{h - 1}" rx="{(h - 1) / 2}" '
-                f'fill="{fill}" stroke="{t.line}"/>')
+        svg.add(f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="3.5" fill="{fill}" stroke="{t.line}"/>')
+        brackets(svg, .75, .75, w - 1.5, h - 1.5, 6, t.accent, .8)
     logo(svg, slug, pad, (h - icon) / 2, icon, color, fill)
-    end = svg.text(font, label, pad + icon + gap, h / 2 + font.cap(size) / 2, size, color) + pad + icon + gap
-    arrow(svg, end + 12, h / 2 - 4.5, 9, color, 1.5)
+    end = svg.text(font, label, pad + icon + gap, h / 2 + font.cap(size) / 2, size, color, tracking=.02)
+    arrow(svg, pad + icon + gap + end + 12, h / 2 - 4.5, 9, color, 1.5)
     return svg.render()
 
 
 def footer(t, mode: str) -> str:
     c = CONTENT
-    W, H, cx = 840, 132, 420
-    svg = Svg(W, H, f"{''.join(c['day'])} {''.join(c['night'])}")
-    # userSpaceOnUse: a gradient sized to a flat line's bounding box (zero height) never renders.
-    svg.define("horizon", f'<linearGradient id="horizon" gradientUnits="userSpaceOnUse" x1="{cx - 90}" x2="{cx + 90}">'
-                          f'<stop offset="0" stop-color="{t.ink}" stop-opacity="0"/>'
-                          f'<stop offset=".5" stop-color="{t.ink}" stop-opacity=".45"/>'
-                          f'<stop offset="1" stop-color="{t.ink}" stop-opacity="0"/></linearGradient>')
-    svg.add(f'<path d="M{cx - 90} 54h180" stroke="url(#horizon)"/>')
-    if mode == "day":
-        rays = "".join(
-            f"M{fmt(cx + 17 * math.cos(a))} {fmt(54 - 17 * math.sin(a))}"
-            f"L{fmt(cx + 23 * math.cos(a))} {fmt(54 - 23 * math.sin(a))}"
-            for a in (math.radians(d) for d in (20, 55, 90, 125, 160)))
-        svg.add(f'<path d="M{cx - 11} 54a11 11 0 0 1 22 0" fill="{t.canvas}" stroke="{t.ink}" stroke-width="1.2"/>'
-                f'<path d="{rays}" stroke="{t.accent}" stroke-width="1.4" stroke-linecap="round"/>')
-    else:
-        svg.define("moon", f'<mask id="moon"><rect width="{W}" height="{H}" fill="#fff"/>'
-                           f'<circle cx="{cx + 5}" cy="29" r="9.5" fill="#000"/></mask>')
-        svg.animate()
-        sparkle = "M0-4.5Q.6-.6 4.5 0Q.6 .6 0 4.5Q-.6 .6-4.5 0Q-.6-.6 0-4.5Z"
-        stars = "".join(f'<path class="tw" style="animation-delay:-{d}s" transform="translate({x} {y}) scale({s})" '
-                        f'd="{sparkle}"/>' for x, y, s, d in ((cx - 38, 26, .8, 1.2), (cx + 32, 18, .6, 3.1),
-                                                               (cx + 44, 42, .9, 2.2), (cx - 24, 44, .5, 4)))
-        svg.add(f'<circle cx="{cx}" cy="33" r="11" fill="{t.ink2}" mask="url(#moon)"/>'
-                f'<g fill="{t.accent}">{stars}</g>')
-    italic, size = F["serif-italic"], 22
-    day, night = "".join(c["day"]), "".join(c["night"])
-    lit, dim = (t.ink, t.faint)
-    parts = [(day + "  ", lit if mode == "day" else dim), (night, lit if mode == "night" else dim)]
-    total = sum(italic.width(s, size) for s, _ in parts)
-    svg.runs(italic, parts, cx - total / 2, 100, size)
+    W, H, cx, wy = 840, 120, 420, 34
+    svg = Svg(W, H, f"End of transmission. {''.join(c['day'])} {''.join(c['night'])}")
+    # A signal: a carrier that swells in the middle, travelling right.
+    pts = []
+    for i in range(0, 401):
+        x = 220 + i
+        env = math.exp(-((x - cx) / 70) ** 2)
+        pts.append((x, wy - 14 * env * math.sin((x - 220) / 5.2)))
+    svg.add(f'<path d="M0 {wy}H220M620 {wy}H{W}" stroke="{t.line}"/>')
+    svg.add(f'<path d="{polyline(pts)}" fill="none" stroke="{t.line}" stroke-width="1.2"/>')
+    svg.add(f'<path d="{polyline(pts)}" pathLength="1000" fill="none" stroke="{t.stroke}" stroke-width="1.4" '
+            f'stroke-dasharray="220 780"><animate attributeName="stroke-dashoffset" values="1000;0" dur="4s" '
+            f'repeatCount="indefinite"/></path>')
+    eyebrow(svg, "— End of transmission —", cx, 70, 9.5, t.muted, anchor="middle", tracking=.3)
+    mono = F["mono"]
+    day, night = "".join(c["day"]).upper(), "".join(c["night"]).upper()
+    parts = [(day, t.ink if mode == "day" else t.faint), ("  ·  ", t.faint),
+             (night, t.ink if mode == "night" else t.faint)]
+    total = sum(mono.width(s, 10.5, .1) for s, _ in parts)
+    x = cx - total / 2
+    for s, color in parts:
+        x += svg.text(mono, s, x, 100, 10.5, color, tracking=.1) + 10.5 * .1
     return svg.render()
 
 
@@ -948,7 +1072,6 @@ def alt_for(p) -> str:
 
 
 def asset_url(name: str) -> str:
-    # Absolute, because GitHub doesn't resolve relative paths in a <source srcset>.
     user = CONTENT["username"]
     return f"https://raw.githubusercontent.com/{user}/{user}/main/assets/{name}.svg"
 
@@ -964,20 +1087,18 @@ def themed_url(kind: str, t) -> str:
     def h(color: str) -> str:
         return color.lstrip("#")
     user = CONTENT["username"]
-    # Sizes: stats 495×189 and languages 495×190 sit side by side at 49% each; the streak
-    # card is twice as wide (1010×195), so at 98.5% its text renders at the same scale.
     if kind == "streak":
         return (f"https://streak-stats.demolab.com/?user={user}&card_width=1010&background={h(t.panel)}"
                 f"&border={h(t.line)}&stroke={h(t.line)}&ring={h(t.accent)}&fire={h(t.accent)}"
                 f"&currStreakNum={h(t.ink)}&sideNums={h(t.ink)}&currStreakLabel={h(t.accent)}"
-                f"&sideLabels={h(t.muted)}&dates={h(t.faint)}&border_radius=16")
+                f"&sideLabels={h(t.muted)}&dates={h(t.faint)}&border_radius=4")
     colors = (f"&bg_color={h(t.panel)}&border_color={h(t.line)}&title_color={h(t.ink)}"
-              f"&text_color={h(t.muted)}&icon_color={h(t.accent)}&ring_color={h(t.accent)}&border_radius=16")
+              f"&text_color={h(t.muted)}&icon_color={h(t.accent)}&ring_color={h(t.accent)}&border_radius=4")
     if kind == "langs":
         return (f"https://github-readme-stats.vercel.app/api/top-langs/?username={user}&layout=compact"
-                f"&langs_count=8&card_width=495&custom_title=Most%20used%20languages{colors}")
+                f"&langs_count=8&card_width=495&custom_title=Language%20telemetry{colors}")
     return (f"https://github-readme-stats.vercel.app/api?username={user}&show_icons=true&card_width=495"
-            f"&line_height=24&custom_title=GitHub%20stats{colors}")
+            f"&line_height=24&custom_title=GitHub%20telemetry{colors}")
 
 
 def live_picture(kind: str, alt: str, width: str) -> str:
@@ -991,14 +1112,16 @@ def readme() -> str:
     out = ["<!-- Generated by build.py: edit CONTENT there, then run `python3 build.py`. -->", ""]
 
     def section(n: int):
-        out.extend(["<br>", "", picture(f"section-{n}", SECTIONS[n - 1]), ""])
+        label, sub = SECTIONS[n - 1]
+        out.extend(["<br>", "", picture(f"section-{n}", f"{label} ({sub})", "100%"), ""])
 
     out += [picture("banner", f"{c['name']}: {c['role']}. {c['fields']}.", "100%", c["portfolio"][1]), ""]
-    links = " &nbsp;·&nbsp; ".join(f'<a href="{url}"><b>{name}</b></a>' for name, url in c["links"])
+    links = " &nbsp; ".join(f'<a href="{url}"><code>{name.upper()}</code></a>' for name, url in c["links"])
     out += [f'<p align="center">{links}</p>', ""]
 
     section(1)
-    out += [f"- **{label}** — {text}" for label, text in c["about"]] + [""]
+    out += [picture("about", "Crew manifest. " + " ".join(
+        f"{label}: {plain(text)}" for label, text in c["about"]), "100%"), ""]
 
     section(2)
     out += [picture("stack", "Stack. " + " ".join(f"{g}: {', '.join(items)}." for g, items in c["stack"]),
@@ -1011,7 +1134,7 @@ def readme() -> str:
     for i in range(0, len(cards), 2):
         out += ["".join(cards[i:i + 2]), ""]  # no whitespace: the gap is drawn inside the cards
     if c.get("more"):
-        out += ["<details>", "<summary><b>More projects</b></summary>", ""]
+        out += ["<details>", "<summary><code>MORE MODULES</code></summary>", ""]
         out += [f"- **[{name}]({url})**: {text}" for name, url, text in c["more"]]
         out += ["", "</details>", ""]
 
@@ -1027,7 +1150,7 @@ def readme() -> str:
     portfolio, linkedin = c["portfolio"], c["linkedin"]
     out += [f'<p align="center"><a href="{portfolio[1]}">{picture("button-portfolio", portfolio[0])}</a>'
             f'&nbsp;&nbsp;<a href="{linkedin[1]}">{picture("button-linkedin", linkedin[0])}</a></p>', "",
-            picture("footer", f"{''.join(c['day'])} {''.join(c['night'])}", "100%"), ""]
+            picture("footer", f"End of transmission. {''.join(c['day'])} {''.join(c['night'])}", "100%"), ""]
     return "\n".join(out)
 
 
@@ -1039,11 +1162,12 @@ def main():
     ASSETS.mkdir(exist_ok=True)
     c = CONTENT
     H = card_height()
-    sizes = []
+    keep = set()
     for mode, values in THEMES.items():
         t = SimpleNamespace(**values)
         files = {
             "banner": banner(t, mode),
+            "about": about(t),
             "stack": stack(t),
             "featured": featured(t, mode),
             "learning": learning(t),
@@ -1051,16 +1175,21 @@ def main():
             "button-linkedin": button(c["linkedin"][0], "linkedin", t, mode, primary=False),
             "footer": footer(t, mode),
         }
-        for n, label in enumerate(SECTIONS, 1):
-            files[f"section-{n}"] = section_header(n, label, t)
+        for n, (label, sub) in enumerate(SECTIONS, 1):
+            files[f"section-{n}"] = section_header(n, label, sub, t)
         for i, p in enumerate(c["projects"]):
-            files[f"project-{slug(p['name'])}"] = card(p, t, "left" if i % 2 == 0 else "right", H)
+            files[f"project-{slug(p['name'])}"] = card(p, i + 2, t, "left" if i % 2 == 0 else "right", H)
         for name, svg in files.items():
             path = ASSETS / f"{name}-{mode}.svg"
             path.write_text(svg, encoding="utf-8")
-            sizes.append(len(svg))
+            keep.add(path.name)
+    # Drop images left over from projects or sections that no longer exist.
+    for old in ASSETS.glob("*.svg"):
+        if old.name not in keep:
+            old.unlink()
     (ROOT / "README.md").write_text(readme(), encoding="utf-8")
-    print(f"Wrote README.md and {len(sizes)} images to assets/ ({sum(sizes) // 1024} KB).")
+    size = sum((ASSETS / n).stat().st_size for n in keep)
+    print(f"Wrote README.md and {len(keep)} images to assets/ ({size // 1024} KB).")
 
 
 if __name__ == "__main__":

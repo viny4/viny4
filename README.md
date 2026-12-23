@@ -34,4 +34,4 @@ MCA, University of Madras.
 
 **Stack:** TypeScript · Go · Python · Kotlin · PostgreSQL · Redis · AWS · Docker · Claude Code
 
-[LinkedIn](https://linkedin.com/in/vinjr) · [Orbica](https://orbica.space) · [Engineering Shelf](https://engineering-shelf.pages.dev)
+[Website](https://viny4.github.io) · [LinkedIn](https://linkedin.com/in/vinjr) · [Orbica](https://orbica.space) · [Engineering Shelf](https://engineering-shelf.pages.dev)

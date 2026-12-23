@@ -136,7 +136,6 @@ CONTENT = {
         },
         {
             "name": "Engineering Shelf",
-            "code": "Shelf",  # radar label
             "url": "https://engineering-shelf.pages.dev",
             "label": "Library · Reader",
             "icon": "books",
@@ -546,7 +545,7 @@ def banner(t, mode: str) -> str:
         svg.define("sky", '<linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">'
                           '<stop offset="0" stop-color="#0a1118"/><stop offset="1" stop-color="#020406"/>'
                           '</linearGradient>')
-        svg.define("halo", f'<radialGradient id="halo" gradientUnits="userSpaceOnUse" cx="640" cy="190" r="260">'
+        svg.define("halo", f'<radialGradient id="halo" gradientUnits="userSpaceOnUse" cx="680" cy="190" r="260">'
                            f'<stop offset="0" stop-color="{t.accent}" stop-opacity=".12"/>'
                            f'<stop offset="1" stop-color="{t.accent}" stop-opacity="0"/></radialGradient>')
         svg.add(f'<rect width="{W}" height="{H}" fill="url(#sky)"/><rect width="{W}" height="{H}" fill="url(#halo)"/>')
@@ -567,7 +566,7 @@ def banner(t, mode: str) -> str:
     w = eyebrow(svg, "All systems nominal", right, 20, 10, t.accent, anchor="end")
     eyebrow(svg, f"UTC {stamp}  ·", right - w - 10, 20, 10, t.faint, anchor="end")
 
-    radar(svg, t, night, 642, 192, 112)
+    topology(svg, t, night, 548, 58, 264, 262)
 
     # Words
     x0 = 32
@@ -606,67 +605,108 @@ def banner(t, mode: str) -> str:
     return svg.render()
 
 
-def radar(svg: Svg, t, night: bool, cx: float, cy: float, r: float):
-    line = t.accent if night else t.ink
-    svg.add(f'<g transform="translate({cx} {cy})">')
-    if night:
-        svg.define("scope", f'<radialGradient id="scope"><stop offset="0" stop-color="{t.accent}" '
-                            f'stop-opacity=".07"/><stop offset="1" stop-color="{t.accent}" stop-opacity=".02"/>'
-                            f'</radialGradient>')
-        svg.add(f'<circle r="{r}" fill="url(#scope)"/>')
-    else:
-        svg.add(f'<circle r="{r}" fill="{t.well}"/>')
-    for k, op in ((1, .45), (2 / 3, .22), (1 / 3, .22)):
-        svg.add(f'<circle r="{fmt(r * k)}" fill="none" stroke="{line}" stroke-opacity="{op}"/>')
-    svg.add(f'<path d="M{-r} 0H{r}M0 {-r}V{r}" stroke="{line}" stroke-opacity=".16" stroke-dasharray="2 4"/>')
-    ticks = ""
-    for a in range(0, 360, 10):
-        inner = r - (8 if a % 30 == 0 else 4)
-        (x1, y1), (x2, y2) = pt(inner, a), pt(r, a)
-        ticks += f"M{fmt(x1)} {fmt(y1)}L{fmt(x2)} {fmt(y2)}"
-    svg.add(f'<path d="{ticks}" stroke="{line}" stroke-opacity=".45"/>')
-    for label, a in (("000", -90), ("090", 0), ("180", 90), ("270", 180)):
-        x, y = pt(r + 13, a)
-        svg.text(F["mono"], label, x, y + F["mono"].cap(8) / 2, 8, t.faint, anchor="middle")
+# The banner's system diagram: name, logo, centre (relative to the box), and the edges between them.
+NODES = {
+    "client": ("Client", "globe", 132, 42),
+    "gateway": ("Gateway", "cloudflare", 132, 98),
+    "auth": ("Auth", "lock", 46, 154),
+    "api": ("API", "nodedotjs", 132, 154),
+    "worker": ("Worker", "go", 218, 154),
+    "redis": ("Redis", "redis", 46, 210),
+    "postgres": ("Postgres", "postgresql", 132, 210),
+    "queue": ("Queue", "queue", 218, 210),
+}
+EDGES = [("client", "gateway"), ("gateway", "auth"), ("gateway", "api"), ("auth", "redis"),
+         ("api", "postgres"), ("api", "redis"), ("api", "queue"), ("queue", "worker")]
+NODE_W, NODE_H = 80, 24
 
-    # Orbit with a satellite riding it
-    d = ellipse_d(r * .82, r * .32)
-    svg.add(f'<g transform="rotate(-24)"><path d="{d}" fill="none" stroke="{t.stroke}" stroke-opacity=".5" '
-            f'stroke-dasharray="1 3"/>')
+
+def node_icon(svg: Svg, kind: str, x: float, y: float, size: float, t):
+    if kind == "lock":
+        k = size / 24
+        svg.add(f'<g transform="translate({fmt(x)} {fmt(y)}) scale({k:.4f})" fill="none" stroke="{t.ink2}" '
+                f'stroke-width="2.4" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="11" rx="2"/>'
+                f'<path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></g>')
+    elif kind == "queue":
+        k = size / 24
+        svg.add(f'<g transform="translate({fmt(x)} {fmt(y)}) scale({k:.4f})" fill="{t.ink2}">'
+                f'<rect x="2" y="7" width="5" height="10" rx="1.2"/><rect x="9.5" y="7" width="5" height="10" rx="1.2" '
+                f'fill-opacity=".6"/><rect x="17" y="7" width="5" height="10" rx="1.2" fill-opacity=".3"/></g>')
+    else:
+        logo(svg, kind, x, y, size, t.ink2, t.panel)
+
+
+def edge_path(a, b) -> str:
+    """An orthogonal route from the bottom of node a to node b."""
+    (_, _, ax, ay), (_, _, bx, by) = NODES[a], NODES[b]
+    if ax == bx:
+        y1, y2 = (ay + NODE_H / 2, by - NODE_H / 2) if by > ay else (ay - NODE_H / 2, by + NODE_H / 2)
+        return f"M{ax} {y1}V{y2}"
+    if ay == by:  # side by side
+        x1, x2 = (ax + NODE_W / 2, bx - NODE_W / 2) if bx > ax else (ax - NODE_W / 2, bx + NODE_W / 2)
+        return f"M{x1} {ay}H{x2}"
+    if by < ay:  # going up, from the side of a
+        x1 = ax - NODE_W / 2 if bx < ax else ax + NODE_W / 2
+        return f"M{x1} {ay}H{bx}V{by + NODE_H / 2}"
+    mid = (ay + NODE_H / 2 + by - NODE_H / 2) / 2
+    return f"M{ax} {ay + NODE_H / 2}V{mid}H{bx}V{by - NODE_H / 2}"
+
+
+def topology(svg: Svg, t, night: bool, x: float, y: float, w: float, h: float):
+    """A small backend with requests travelling through it."""
+    svg.add(f'<rect x="{fmt(x)}" y="{fmt(y)}" width="{fmt(w)}" height="{fmt(h)}" rx="3" fill="{t.well}" '
+            f'fill-opacity="{.75 if night else .9}" stroke="{t.line}"/>')
+    brackets(svg, x - 4, y - 4, w + 8, h + 8, 10, t.accent, .85)
+    eyebrow(svg, "Sys · topology", x + 12, y + 14, 7.5, t.muted, font="mono")
+    lw = eyebrow(svg, "Live", x + w - 12, y + 14, 7.5, t.accent, anchor="end")
+    status_dot(svg, x + w - 12 - lw - 9, y + 14, t.accent)
+    svg.add(f'<g transform="translate({fmt(x)} {fmt(y)})">')
+    # Edges, then packets on them: requests go down in green, a few replies come back up.
+    paths = {e: edge_path(*e) for e in EDGES}
+    svg.add(f'<path d="{"".join(paths.values())}" fill="none" stroke="{t.ink}" stroke-opacity=".22" '
+            f'stroke-dasharray="2 3"/>')
     if night:
         glow_filter(svg)
-        dot = f'<circle r="2.4" fill="{t.satellite}" filter="url(#glow)"/>'
-    else:
-        dot = f'<circle r="2.8" fill="{t.well}" stroke="{t.satellite}" stroke-width="1.2"/>'
-    svg.add(f'<g>{dot}<animateMotion dur="14s" begin="-3s" repeatCount="indefinite" path="{d}"/></g></g>')
-
-    # Blips: one per project module
-    svg.animate()
-    projects = CONTENT["projects"]
-    for i, p in enumerate(projects):
-        ang = -70 + i * 360 / len(projects) + (11 if i % 2 else -7)
-        x, y = pt(r * (.5 if i % 2 else .8), ang)
-        svg.add(f'<circle cx="{fmt(x)}" cy="{fmt(y)}" r="5" fill="{t.accent}" fill-opacity=".14"/>'
-                f'<circle class="tw" style="animation-delay:-{i * .7:.1f}s" cx="{fmt(x)}" cy="{fmt(y)}" r="2.2" '
-                f'fill="{t.accent}"/>')
-        label = p.get("code", p["name"].split()[0]).upper()[:8]
-        svg.text(F["mono"], label, x + 7, y + 3, 7.5, t.muted, tracking=.08)
-
-    # Sweep: thin sectors fading behind a leading edge, turning clockwise
-    n, step = 16, 2.5
-    sweep = ""
-    for i in range(n):
-        a2, a1 = -i * step, -(i + 1) * step
-        (x1, y1), (x2, y2) = pt(r, a1), pt(r, a2)
-        sweep += (f'<path d="M0 0L{fmt(x1)} {fmt(y1)}A{r} {r} 0 0 1 {fmt(x2)} {fmt(y2)}Z" '
-                  f'fill="{t.accent}" fill-opacity="{.2 * (1 - i / n):.3f}"/>')
-    svg.add(f'<g>{sweep}<path d="M0 0H{r}" stroke="{t.stroke}" stroke-width="1.3"/>'
-            f'<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="7s" '
-            f'repeatCount="indefinite"/></g>')
-    svg.add(f'<circle r="4" fill="{t.panel}" stroke="{t.accent}" stroke-width="1.5"/>')
+    rng = random.Random(7)
+    for i, (edge, d) in enumerate(paths.items()):
+        dur = rng.uniform(1.8, 3.2)
+        for j in range(2):
+            begin = -dur * (j / 2 + rng.uniform(0, .3))
+            dot = (f'<circle r="2.2" fill="{t.accent}"' + (' filter="url(#glow)"' if night else "") + "/>")
+            svg.add(f'<g>{dot}<animateMotion dur="{dur:.2f}s" begin="{begin:.2f}s" repeatCount="indefinite" '
+                    f'path="{d}"/></g>')
+        if i % 2 == 0:  # a reply travelling back
+            svg.add(f'<g><circle r="1.7" fill="{t.ink2}" fill-opacity=".8"/><animateMotion dur="{dur * 1.3:.2f}s" '
+                    f'begin="-{rng.uniform(0, dur):.2f}s" repeatCount="indefinite" path="{d}" keyPoints="1;0" '
+                    f'keyTimes="0;1" calcMode="linear"/></g>')
+    # Nodes
+    mm = F["mono-medium"]
+    for key, (label, icon, cx, cy) in NODES.items():
+        nx, ny = cx - NODE_W / 2, cy - NODE_H / 2
+        svg.add(f'<rect x="{fmt(nx + .5)}" y="{fmt(ny + .5)}" width="{NODE_W - 1}" height="{NODE_H - 1}" rx="3" '
+                f'fill="{t.panel}" stroke="{t.line}"/>')
+        node_icon(svg, icon, nx + 7, cy - 5.5, 11, t)
+        svg.text(mm, label.upper(), nx + 23, cy + mm.cap(8) / 2, 8, t.ink, tracking=.06)
+        svg.add(f'<circle cx="{fmt(nx + NODE_W - 8)}" cy="{fmt(cy)}" r="2" fill="{t.accent}"/>')
     svg.add("</g>")
-    svg.text(F["mono"], f"SCAN · {len(projects):02d} MODULES IN RANGE", cx, cy + r + 28, 8.5, t.faint,
-             anchor="middle", tracking=.14)
+    # Request log, one line at a time
+    log = [("GET", "/v1/launches", "200"), ("POST", "/v1/jobs", "201"), ("GET", "/v1/satellites/25544", "200"),
+           ("PUT", "/v1/users/me", "204")]
+    mono = F["mono"]
+    period = 2.4 * len(log)
+    for i, (verb, route, code) in enumerate(log):
+        start, end = i / len(log), (i + 1) / len(log)
+        svg.add(f'<g opacity="0"><animate attributeName="opacity" values="0;1;1;0;0" '
+                f'keyTimes="0;{start + .01:.3f};{end - .02:.3f};{end:.3f};1" dur="{period}s" '
+                f'repeatCount="indefinite"/>' if i else
+                f'<g opacity="0"><animate attributeName="opacity" values="1;1;0;0" '
+                f'keyTimes="0;{end - .02:.3f};{end:.3f};1" dur="{period}s" repeatCount="indefinite"/>')
+        bx = x + 12
+        bx += svg.text(mono, "> ", bx, y + h - 12, 8, t.faint)
+        bx += svg.text(F["mono-medium"], verb, bx, y + h - 12, 8, t.accent, tracking=.04) + 6
+        svg.text(mono, route, bx, y + h - 12, 8, t.ink2)
+        svg.text(F["mono-medium"], code, x + w - 12, y + h - 12, 8, t.accent, anchor="end")
+        svg.add("</g>")
 
 
 # ── Section headers ──────────────────────────────────────────────────────────
@@ -1072,11 +1112,14 @@ def alt_for(p) -> str:
     return f"{p['name']}: {p['tagline']}. {p['description']} Built with {', '.join(p['stack'])}."
 
 
+# Image name -> file name. Each file name carries a hash of its bytes, so a changed image gets a
+# new URL: GitHub's image CDN ignores query strings, so ?v= alone can keep serving an old copy.
+FILES: dict[str, str] = {}
+
+
 def asset_url(name: str) -> str:
-    # GitHub caches README images by URL, so a hash of the file's bytes makes a changed image load at once.
     user = CONTENT["username"]
-    version = hashlib.sha1((ASSETS / f"{name}.svg").read_bytes()).hexdigest()[:8]
-    return f"https://raw.githubusercontent.com/{user}/{user}/main/assets/{name}.svg?v={version}"
+    return f"https://raw.githubusercontent.com/{user}/{user}/main/assets/{FILES[name]}"
 
 
 def picture(name: str, alt: str, width: str | None = None, href: str | None = None) -> str:
@@ -1183,8 +1226,10 @@ def main():
         for i, p in enumerate(c["projects"]):
             files[f"project-{slug(p['name'])}"] = card(p, i + 2, t, "left" if i % 2 == 0 else "right", H)
         for name, svg in files.items():
-            path = ASSETS / f"{name}-{mode}.svg"
+            version = hashlib.sha1(svg.encode()).hexdigest()[:8]
+            path = ASSETS / f"{name}-{mode}.{version}.svg"
             path.write_text(svg, encoding="utf-8")
+            FILES[f"{name}-{mode}"] = path.name
             keep.add(path.name)
     # Drop images left over from projects or sections that no longer exist.
     for old in ASSETS.glob("*.svg"):

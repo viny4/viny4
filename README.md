@@ -4,8 +4,6 @@ I work on backend systems at Trames, mostly in TypeScript and PostgreSQL on AWS.
 
 Before that I was at Thaagam Foundation, where I built backend systems in Django, PostgreSQL and Redis, along with their WhatsApp Business API integration. They were used by around 200,000 people.
 
-I have an MCA from the University of Madras.
-
 I like working on distributed systems, databases, and anything to do with space.
 
 Tools I enjoy using:

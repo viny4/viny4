@@ -19,3 +19,5 @@ Things I work on in my own time:
 - [Velai](https://velai-app.vercel.app), a job board for daily-wage work in Tamil Nadu villages.
 
 [Website](https://viny4.github.io) · [LinkedIn](https://linkedin.com/in/vinjr)
+
+![Profile views](https://komarev.com/ghpvc/?username=viny4&label=Profile%20views&color=lightgrey&style=flat)

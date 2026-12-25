@@ -1,4 +1,4 @@
-<img src="https://media.giphy.com/media/zOvBKUUEERdNm/giphy.gif" align="right" width="260" alt="">
+<img src="gradient-143080a7.jpg" align="right" width="340" alt="">
 
 Vinayagam
 

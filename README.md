@@ -1,3 +1,5 @@
+<img src="https://media.giphy.com/media/zOvBKUUEERdNm/giphy.gif" align="right" width="260" alt="">
+
 Vinayagam
 
 I work on backend systems at Trames, mostly in TypeScript and PostgreSQL on AWS.

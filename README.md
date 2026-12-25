@@ -2,11 +2,11 @@
 
 Vinayagam
 
-I work on backend systems at Trames, mostly in TypeScript and PostgreSQL on AWS.
+I work on backend systems at Trames, mostly microservices and distributed systems, in TypeScript and PostgreSQL on AWS.
 
 Before that I was at Thaagam Foundation, where I built backend systems in Django, PostgreSQL and Redis, along with their WhatsApp Business API integration. They were used by around 200,000 people.
 
-I like working on distributed systems, databases, and anything to do with space.
+I like working on databases, and anything to do with space.
 
 Outside work I play cricket, go to the gym, cook, and stay up to watch rocket launches. I speak Tamil and English.
 

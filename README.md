@@ -20,6 +20,8 @@ Things I work on in my own time:
 - [Backend Labs](https://github.com/viny4/backend-labs), small working versions of patterns like rate limiting, idempotency keys and the transactional outbox.
 - [Velai](https://velai-app.vercel.app), a job board for daily-wage work in Tamil Nadu villages.
 
+<img src="space-shooter.gif" width="100%" alt="My GitHub contributions as a space shooter game">
+
 [Website](https://viny4.github.io) · [LinkedIn](https://linkedin.com/in/vinjr)
 
 ![Profile views](https://komarev.com/ghpvc/?username=viny4&label=Profile%20views&color=lightgrey&style=flat)

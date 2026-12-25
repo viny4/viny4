@@ -19,7 +19,7 @@ Things I work on in my own time:
 - [Orbica](https://orbica.space), a catalogue of every rocket and satellite launched since 1957, with live orbit tracking. I wanted one place to look up any launch since Sputnik.
 - [SkyLens](https://github.com/viny4/skylens), an Android app that shows satellites, stars and planets through the camera. I kept looking at bright dots in the night sky and wondering which satellite it was.
 - [Strata](https://github.com/viny4/strata), a fitness app I made for myself. Every fitness app I tried wanted a subscription for things I could track in a notebook.
-- [Backend Labs](https://github.com/viny4/backend-labs), small working versions of patterns like rate limiting, idempotency keys and the transactional outbox. I kept reading about these patterns but never found small versions I could run and break.
+- [Stokebay](https://github.com/viny4/stokebay), a desktop app that keeps all my projects in one place and tells me where I stopped when I come back to one. I have more half-finished projects than I can keep in my head.
 - [Velai](https://velai-app.vercel.app), a job board for daily-wage work in Tamil Nadu villages. In villages, daily-wage work is mostly found by word of mouth, and I wanted to see if a simple board could help.
 
 <img src="space-shooter.gif" width="100%" alt="My GitHub contributions as a space shooter game">
